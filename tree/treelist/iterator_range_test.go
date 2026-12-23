@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/474420502/random"
-	utils "github.com/474420502/structure"
 	"github.com/474420502/structure/compare"
+	utils "github.com/474420502/structure/internal/testutils"
 	testutils "github.com/474420502/structure/tree/test_utils"
 )
 

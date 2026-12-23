@@ -30,33 +30,53 @@ module github.com/474420502/structure
 
 ## 泛型构造
 
-有序容器对键和值类型泛型，并接收一个确定键类型的比较器。构造器提供三种写法：
+有序容器对键和值类型泛型，并接收一个确定键类型的比较器。构造器提供两种写法：
 
 - `New[K, V](cmp)`：显式书写两个类型参数。
-- `Of(cmp).New[V]()`：先用比较器绑定键类型 `K`，再用方法类型参数选择 `V`。这是 Go 1.27 泛型方法带来的写法，无需 prototype 值。
-- `NewWith(cmp, prototype)`：由 prototype 的值类型推断 `V`（prototype 不会被存储）。
+- `Of(cmp).New[V]()`：先用比较器绑定键类型 `K`，再用方法类型参数选择 `V`。这是 Go 1.27 泛型方法带来的写法。
+
+仓库根包是门面，把基于比较器的容器集中在一个入口：
 
 ```go
-// 显式
-rb := rbtree.New[int, string](compare.Any[int])
+import "github.com/474420502/structure"
 
-// 泛型方法（Go 1.27）：比较器确定 int，New 确定 string
-rb := rbtree.Of(compare.Any[int]).New[string]()
-
-// 简写：由 prototype 推断 V
-rb := rbtree.NewWith(compare.Any[int], "")
-
-// 键和值同类型
-tree := rbtree.NewWith(compare.Any[int], 0)
+rb := structure.Of(compare.Any[int]).RBTree[string]()
+bt := structure.Of(compare.Any[int]).BTree[int]()
 ```
 
-`Of` 与 `NewWith` 适用于所有基于比较器的容器：`tree/avl`、`tree/avls`、
-`tree/btree`、`tree/rbtree`、`tree/skiplist`、`tree/treelist`、
-`tree/indextree`、`set/treeset`、`queue/priority`、`map/orderedmap`。
+只导入单个包时，也可以继续用各包构造器：
+
+```go
+rb := rbtree.Of(compare.Any[int]).New[string]()
+rb = rbtree.New[int, string](compare.Any[int]) // 显式写法
+```
+
+门面提供 `AVL`、`AVLS`、`BTree`、`RBTree`、`SkipList`、`TreeList`、
+`IndexTree`、`TreeSet`、`Priority`、`OrderedMap`；各包同样提供 `Of` 工厂。
 
 哈希容器不使用比较器，写作 `hashmap.New[K, V]()`、
 `linkedhashmap.New[K, V]()`、`hashset.New[T]()`。单类型容器
 （`list/*`、`stack/*`、`queue/*`、`tree/heap`）直接推断类型参数。
+
+## 迭代
+
+每个容器都实现 `All()`，返回 Go 1.23 的 range-over-func 迭代器，可直接用
+`range` 循环并配合 `iter` 包组合：
+
+```go
+for k, v := range tree.All() {
+    fmt.Println(k, v)
+}
+
+for k := range tree.All() {
+    if k > 100 {
+        break // 停止遍历
+    }
+}
+```
+
+有序容器按键升序产出；哈希容器顺序未指定；列表与队列从前到后；栈从顶到底。
+既有的 `Iterator()` 与 `Traverse()` 仍保留，用于需要精细控制的场景。
 
 ## 实现目录
 

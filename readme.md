@@ -31,37 +31,59 @@ Use `compare.Any` for scalar keys and `compare.ArrayAny` for byte-slice or strin
 ## Generic Construction
 
 Ordered containers are generic over the key and value types and accept the
-comparator that fixes the key type. Three constructor forms are provided:
+comparator that fixes the key type. Two constructor forms are provided:
 
 - `New[K, V](cmp)` names both type arguments explicitly.
 - `Of(cmp).New[V]()` binds the comparator (fixing `K`) and chooses `V` with a
-  method type argument. This uses Go 1.27 generic methods and needs no
-  prototype value.
-- `NewWith(cmp, prototype)` infers `V` from a prototype value (never stored).
+  method type argument. This uses Go 1.27 generic methods.
+
+The repository root is a facade that collects the comparator-based containers
+behind one import:
 
 ```go
-// explicit
-rb := rbtree.New[int, string](compare.Any[int])
+import "github.com/474420502/structure"
 
-// generic method (Go 1.27): comparator fixes int, New fixes string
-rb := rbtree.Of(compare.Any[int]).New[string]()
-
-// shorthand: V inferred from a prototype value
-rb := rbtree.NewWith(compare.Any[int], "")
-
-// key and value share a type
-tree := rbtree.NewWith(compare.Any[int], 0)
+rb := structure.Of(compare.Any[int]).RBTree[string]()
+bt := structure.Of(compare.Any[int]).BTree[int]()
 ```
 
-`Of` and `NewWith` are available on every comparator-based container: `tree/avl`,
-`tree/avls`, `tree/btree`, `tree/rbtree`, `tree/skiplist`,
-`tree/treelist`, `tree/indextree`, `set/treeset`, `queue/priority` and
-`map/orderedmap`.
+Per-package constructors remain available when only one package is imported:
+
+```go
+rb := rbtree.Of(compare.Any[int]).New[string]()
+rb = rbtree.New[int, string](compare.Any[int]) // explicit alternative
+```
+
+The facade exposes `AVL`, `AVLS`, `BTree`, `RBTree`, `SkipList`, `TreeList`,
+`IndexTree`, `TreeSet`, `Priority` and `OrderedMap`; each package exposes the
+same `Of` factory.
 
 Hash containers take no comparator and use `hashmap.New[K, V]()`,
 `linkedhashmap.New[K, V]()` and `hashset.New[T]()`. Single-type containers
 (`list/*`, `stack/*`, `queue/*`, `tree/heap`) infer their type argument
 directly.
+
+## Iteration
+
+Every container implements `All()`, returning a Go 1.23 range-over-func
+iterator, so ordinary `range` loops and the `iter` package work:
+
+```go
+for k, v := range tree.All() {
+    fmt.Println(k, v)
+}
+
+for k := range tree.All() {
+    if k > 100 {
+        break // stops the traversal
+    }
+}
+```
+
+Ordered containers yield keys in ascending order; hash containers yield in
+unspecified order; lists and queues yield front-to-back; stacks yield
+top-to-bottom. The existing `Iterator()` and `Traverse()` APIs remain for
+fine-grained control.
 
 ## Package Index
 

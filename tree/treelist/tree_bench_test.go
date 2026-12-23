@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/474420502/random"
-	utils "github.com/474420502/structure"
 	"github.com/474420502/structure/compare"
+	utils "github.com/474420502/structure/internal/testutils"
 	avl "github.com/474420502/structure/tree/avl"
 	indextree "github.com/474420502/structure/tree/indextree"
 

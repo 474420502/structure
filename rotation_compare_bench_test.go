@@ -1,4 +1,4 @@
-package utils
+package structure
 
 import (
 	"math/rand"

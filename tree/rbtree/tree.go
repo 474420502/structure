@@ -27,15 +27,6 @@ type Tree[KEY any, VALUE any] struct {
 	free *Node[KEY, VALUE]
 }
 
-// NewWith builds a container from a comparator and a prototype value. The
-// prototype is not stored; it only lets the compiler infer VALUE so callers
-// name the key type once:
-//
-//	t := rbtree.NewWith(compare.Any[int], "")
-func NewWith[K any, V any](cmp compare.Compare[K], _ V) *Tree[K, V] {
-	return New[K, V](cmp)
-}
-
 // Factory binds a comparator to its key type so the value type can be chosen
 // with a method type argument instead of repeating the key type:
 //

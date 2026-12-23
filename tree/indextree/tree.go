@@ -35,15 +35,6 @@ func New[KEY any](comp compare.Compare[KEY]) *Tree[KEY, KEY] {
 	return NewWithValue[KEY, KEY](comp)
 }
 
-// NewWith builds a tree from a comparator and a prototype value. The
-// prototype is not stored; it only lets the compiler infer VALUE so callers
-// name the key type once:
-//
-//	t := indextree.NewWith(compare.Any[int], "")
-func NewWith[K any, V any](cmp compare.Compare[K], _ V) *Tree[K, V] {
-	return NewWithValue[K, V](cmp)
-}
-
 // Factory binds a comparator to its key type so the value type can be chosen
 // with a method type argument instead of repeating the key type:
 //

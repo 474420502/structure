@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/474420502/random"
-	testutils "github.com/474420502/structure"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 func TestCasePut(t *testing.T) {
