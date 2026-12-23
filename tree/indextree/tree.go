@@ -88,8 +88,9 @@ func (tree *Tree[KEY, VALUE]) recycle(node *hNode[KEY, VALUE]) {
 	tree.free = node
 }
 
-// Put put value into tree  by Key . if key exists,not cover the value and return false. else return true
-func (tree *Tree[KEY, VALUE]) insertValue(key KEY, value VALUE) bool {
+// insertValue inserts key/value. Existing values are preserved unless overwrite
+// is true. It reports whether a new node was created.
+func (tree *Tree[KEY, VALUE]) insertValue(key KEY, value VALUE, overwrite bool) bool {
 
 	cur := tree.getRoot()
 	if cur == nil {
@@ -156,6 +157,9 @@ func (tree *Tree[KEY, VALUE]) insertValue(key KEY, value VALUE) bool {
 				return true
 			}
 		default:
+			if overwrite {
+				cur.Value = value
+			}
 			return false
 		}
 	}
@@ -164,17 +168,12 @@ func (tree *Tree[KEY, VALUE]) insertValue(key KEY, value VALUE) bool {
 
 // InsertIfAbsent inserts a value only when the key does not exist.
 func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	return tree.insertValue(key, value)
+	return tree.insertValue(key, value, false)
 }
 
 // Upsert sets the value and reports whether an existing value was replaced.
 func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
-	if cur := tree.getNode(key); cur != nil {
-		cur.Value = value
-		return true
-	}
-	tree.InsertIfAbsent(key, value)
-	return false
+	return !tree.insertValue(key, value, true)
 }
 
 // Index Indexing Ordered Data. like TopN

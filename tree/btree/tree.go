@@ -130,12 +130,7 @@ func (t *Tree[K, V]) InsertIfAbsent(key K, value V) bool { return t.insert(key, 
 // Upsert ensures the key exists with value and reports whether an existing
 // value was replaced.
 func (t *Tree[K, V]) Upsert(key K, value V) bool {
-	if n, i, found := t.find(key); found {
-		n.items[i].Value = value
-		return true
-	}
-	t.insert(key, value, false)
-	return false
+	return !t.insert(key, value, true)
 }
 
 // Delete removes key and returns the previous value when present.

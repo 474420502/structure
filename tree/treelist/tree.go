@@ -116,12 +116,9 @@ func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
 // Upsert ensures the key exists with the provided value. It returns true when
 // an existing entry was replaced and false when a new entry was inserted.
 func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
-	if cur := tree.getNode(key); cur != nil {
+	return tree.putWith(key, value, false, true, func(cur *treeNode[KEY, VALUE]) {
 		cur.Slice.Value = value
-		return true
-	}
-	tree.InsertIfAbsent(key, value)
-	return false
+	})
 }
 
 // Delete removes key if present and returns the removed value and true. It

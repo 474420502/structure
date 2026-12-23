@@ -52,12 +52,7 @@ func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
 }
 
 func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
-	if current := tree.getNode(key); current != nil {
-		current.Value = value
-		return true
-	}
-	tree.insert(key, value, false)
-	return false
+	return !tree.insert(key, value, true)
 }
 
 func (tree *Tree[KEY, VALUE]) Get(key KEY) (VALUE, bool) {

@@ -476,11 +476,7 @@ func (s *SkipList[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	if s.searchInternal(key) != nil {
-		return false
-	}
-	s.putInternal(key, value)
-	return true
+	return !s.putInternalWith(key, value, false)
 }
 
 // Upsert ensures the key exists with the provided value. It returns true when
@@ -489,12 +485,7 @@ func (s *SkipList[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
-	if current := s.searchInternal(key); current != nil {
-		current.Value = value
-		return true
-	}
-	s.putInternal(key, value)
-	return false
+	return s.putInternalWith(key, value, true)
 }
 
 // Delete removes key if present and returns the removed value and true. It
@@ -713,6 +704,12 @@ func (s *SkipList[KEY, VALUE]) searchInternal(key KEY) *Node[KEY, VALUE] {
 }
 
 func (s *SkipList[KEY, VALUE]) putInternal(key KEY, value VALUE) {
+	s.putInternalWith(key, value, true)
+}
+
+// putInternalWith inserts or updates key. It reports whether the key already
+// existed; when overwrite is false an existing value is left unchanged.
+func (s *SkipList[KEY, VALUE]) putInternalWith(key KEY, value VALUE, overwrite bool) bool {
 	update := make([]*Node[KEY, VALUE], MaxLevel)
 	for i := 0; i < MaxLevel; i++ {
 		update[i] = s.header
@@ -727,8 +724,10 @@ func (s *SkipList[KEY, VALUE]) putInternal(key KEY, value VALUE) {
 	}
 
 	if current.Forward[0] != nil && s.compare(current.Forward[0].Key, key) == 0 {
-		current.Forward[0].Value = value
-		return
+		if overwrite {
+			current.Forward[0].Value = value
+		}
+		return true
 	}
 
 	newLevel := s.randomLevel()
@@ -755,6 +754,7 @@ func (s *SkipList[KEY, VALUE]) putInternal(key KEY, value VALUE) {
 	}
 
 	s.size++
+	return false
 }
 
 func (s *SkipList[KEY, VALUE]) UnionSets(other *SkipList[KEY, VALUE]) *SkipList[KEY, VALUE] {
