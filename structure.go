@@ -14,7 +14,7 @@ package structure
 import (
 	"github.com/474420502/structure/compare"
 	"github.com/474420502/structure/map/orderedmap"
-	treequeue "github.com/474420502/structure/queue/priority"
+	"github.com/474420502/structure/queue/priority"
 	"github.com/474420502/structure/set/treeset"
 	"github.com/474420502/structure/tree/avl"
 	"github.com/474420502/structure/tree/avls"
@@ -65,8 +65,8 @@ func (f Factory[K]) IndexTree[V any]() *indextree.Tree[K, V] {
 func (f Factory[K]) TreeSet[V any]() *treeset.Tree[K, V] { return treeset.New[K, V](f.cmp) }
 
 // Priority builds an ordered priority queue that keeps duplicate keys.
-func (f Factory[K]) Priority[V any]() *treequeue.Tree[K, V] {
-	return treequeue.New[K, V](f.cmp)
+func (f Factory[K]) Priority[V any]() *priority.Tree[K, V] {
+	return priority.New[K, V](f.cmp)
 }
 
 // OrderedMap builds an ordered map.

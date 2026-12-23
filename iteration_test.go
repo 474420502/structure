@@ -29,8 +29,8 @@ func collectSeq(seq iter.Seq[int]) []int {
 
 func TestHashAndSequenceAll(t *testing.T) {
 	hm := hashmap.New[int, int]()
-	hm.Put(1, 10)
-	hm.Put(2, 20)
+	hm.InsertIfAbsent(1, 10)
+	hm.InsertIfAbsent(2, 20)
 	sum := 0
 	for k, v := range hm.All() {
 		sum += k + v
@@ -40,9 +40,9 @@ func TestHashAndSequenceAll(t *testing.T) {
 	}
 
 	lhm := linkedhashmap.New[int, int]()
-	lhm.Put(3, 30)
-	lhm.Put(1, 10)
-	lhm.Put(2, 20)
+	lhm.InsertIfAbsent(3, 30)
+	lhm.InsertIfAbsent(1, 10)
+	lhm.InsertIfAbsent(2, 20)
 	var order []int
 	for k := range lhm.All() {
 		order = append(order, k)
@@ -62,9 +62,9 @@ func TestHashAndSequenceAll(t *testing.T) {
 	}
 
 	hp := heap.New[int](compare.Any[int])
-	hp.Put(3)
-	hp.Put(1)
-	hp.Put(2)
+	hp.Push(3)
+	hp.Push(1)
+	hp.Push(2)
 	heapVals := collectSeq(hp.All())
 	slices.Sort(heapVals)
 	if !slices.Equal(heapVals, []int{1, 2, 3}) {

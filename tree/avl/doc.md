@@ -11,7 +11,7 @@ import "github.com/474420502/structure/tree/avl"
 - generic `KEY` and `VALUE`
 - strict or relaxed balancing via `NewEx`
 - ordered lookup, insert, update, and removal
-- standardized semantic aliases for insert, upsert, delete, and size access
+- standardized insert, upsert, delete, and size methods
 - in-order traversal with iterators
 - optional benchmark counters for rotation and shape analysis
 
@@ -19,17 +19,13 @@ import "github.com/474420502/structure/tree/avl"
 
 - `New[KEY, VALUE any](comp compare.Compare[KEY]) *Tree[KEY, VALUE]`
 - `NewEx[KEY, VALUE any](comp compare.Compare[KEY], differenceHeight int8) *Tree[KEY, VALUE]`
-- `Put(key KEY, value VALUE) bool`
 - `InsertIfAbsent(key KEY, value VALUE) bool`
-- `Set(key KEY, value VALUE) bool`
 - `Upsert(key KEY, value VALUE) bool`
 - `Get(key KEY) (VALUE, bool)`
-- `Remove(key KEY) (VALUE, bool)`
 - `Delete(key KEY) (VALUE, bool)`
 - `Traverse(func(KEY, VALUE) bool)`
 - `Values() []VALUE`
 - `Clear()`
-- `Size() uint`
 - `Len() int`
 - `Height() int8`
 - `Iterator() *Iterator[KEY, VALUE]`
@@ -45,8 +41,6 @@ The iterator supports:
 
 ## Notes
 
-- `Put` preserves the existing value when the key already exists and returns `false` in that case.
-- `Set` overwrites existing keys and inserts missing ones.
 - `InsertIfAbsent` is the preferred explicit name for insert-only writes.
 - `Upsert` is the preferred explicit name for overwrite-or-create writes and returns whether an existing value was replaced.
 - `Delete` and `Len` provide the preferred cross-package removal and size entry points for new code.

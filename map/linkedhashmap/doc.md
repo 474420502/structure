@@ -18,30 +18,24 @@ import linkedhashmap "github.com/474420502/structure/map/linkedhashmap"
 ## API Snapshot
 
 - `New[K comparable, V any]() *LinkedHashmap[K, V]`
-- `Put(key K, value V) bool`
 - `InsertIfAbsent(key K, value V) bool`
 - `PushBack(key K, value V) bool`
 - `PushFront(key K, value V) bool`
-- `Set(key K, value V) bool`
 - `Upsert(key K, value V) bool`
 - `SetBack(key K, value V) bool`
 - `SetFront(key K, value V) bool`
 - `Get(key K) (V, bool)`
-- `Remove(key K) (V, bool)`
 - `Delete(key K) (V, bool)`
 - `Keys() []K`
 - `Values() []V`
 - `Slices() []Slice[K, V]`
 - `Clear()`
 - `Empty() bool`
-- `Size() uint`
 - `Len() int`
 - `String() string`
 
 ## Notes
 
-- `Put` is an alias for `PushBack` and does not overwrite existing entries.
-- `Set` only updates existing entries and returns `false` when the key is absent.
 - `InsertIfAbsent` is the preferred explicit name for insert-only writes.
 - `Upsert` updates existing entries and appends new entries to the back when the key is absent.
 - `Delete` and `Len` provide the preferred cross-package removal and size entry points for new code.

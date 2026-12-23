@@ -68,11 +68,6 @@ func (l *ArrayList[T]) Empty() bool {
 	return l.size == 0
 }
 
-// Size return the size of list
-func (l *ArrayList[T]) Size() uint {
-	return l.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (l *ArrayList[T]) Len() int {

@@ -16,12 +16,9 @@ import "github.com/474420502/structure/map/orderedmap"
 ## API Snapshot
 
 - `New[K, V](comp compare.Compare[K]) *OrderedMap[K, V]`
-- `Put(key K, value V) bool`
 - `InsertIfAbsent(key K, value V) bool`
-- `Set(key K, value V) bool`
 - `Upsert(key K, value V) bool`
 - `Get(key K) (V, bool)`
-- `Remove(key K) (V, bool)`
 - `Delete(key K) (V, bool)`
 - `Contains(key K) bool`
 - `IndexOf(key K) int64`
@@ -30,7 +27,6 @@ import "github.com/474420502/structure/map/orderedmap"
 - `Keys() []K`
 - `Values() []V`
 - `Clear()`
-- `Size() int64`
 - `Len() int`
 - `Iterator() *Iterator[K, V]`
 
@@ -59,15 +55,13 @@ for iter.SeekToFirst(); iter.Valid(); iter.Next() {
 
 ## Notes
 
-- `Put` preserves the existing value when the key already exists and returns `false` in that case.
-- `Set` retains the historical `indextree` semantics and is kept for compatibility.
 - `InsertIfAbsent`, `Upsert`, `Delete`, and `Len` are the preferred cross-package entry points for new code.
 - Iterator `Seek*` methods already return the exact-match status directly through the wrapped `indextree` iterator.
 
 ## Performance
 
 - Get: O(log n)
-- Put: O(log n)
-- Set: O(log n)
-- Remove: O(log n)
+- InsertIfAbsent: O(log n)
+- Upsert: O(log n)
+- Delete: O(log n)
 - Index/IndexOf: O(log n)

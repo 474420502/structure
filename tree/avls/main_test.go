@@ -22,7 +22,7 @@ func TestCase(t *testing.T) {
 	for i := 0; i < count; i++ {
 		v := r.Intn(100)
 
-		if tree.Put(v, v) {
+		if tree.PutDuplicate(v, v) {
 			s = append(s, v)
 		}
 
@@ -43,7 +43,7 @@ func TestCasePut(t *testing.T) {
 		count := r.Intn(100)
 		for i := 0; i < count; i++ {
 			v := r.Intn(100)
-			tree.Put(v, v)
+			tree.PutDuplicate(v, v)
 			tree.check()
 		}
 		// log.Println(tree.View())
@@ -66,7 +66,7 @@ func TestCaseR(t *testing.T) {
 
 		for i := 0; i < count; i++ {
 			v := r.Intn(64)
-			if !tree.Put(v, v) {
+			if !tree.PutDuplicate(v, v) {
 				checkv = append(checkv, v)
 			}
 			tree.check()
@@ -77,11 +77,11 @@ func TestCaseR(t *testing.T) {
 		// log.Println("remove:", rv, "remove list:", checkv)
 		for i := 0; i < r.Intn(8); i++ {
 			var rv int = r.Intn(64)
-			tree.Remove(rv)
+			tree.Delete(rv)
 			tree.check()
 		}
 
-		// log.Println(tree.Remove(rv))
+		// log.Println(tree.Delete(rv))
 		// log.Println(tree.View())
 		for _, v := range checkv {
 			// if v == 38 {
@@ -89,7 +89,7 @@ func TestCaseR(t *testing.T) {
 			// }
 
 			beforeView := tree.view()
-			if _, ok := tree.Remove(v); ok {
+			if _, ok := tree.Delete(v); ok {
 				if isDebug {
 					log.Print(beforeView, " key: ", v, "", tree.view(), "\n")
 				}
@@ -112,10 +112,10 @@ func TestCaseR(t *testing.T) {
 // 		count := r.Intn(64)
 // 		for i := 0; i < count; i++ {
 // 			v := r.Intn(64)
-// 			if tree.Put(v, v) {
+// 			if tree.PutDuplicate(v, v) {
 // 				removelist = append(removelist, v)
 // 			}
-// 			tree2.Put(v, v)
+// 			tree2.PutDuplicate(v, v)
 
 // 			r1 := tree.view()
 // 			r2 := tree2.View()
@@ -124,15 +124,15 @@ func TestCaseR(t *testing.T) {
 // 				panic("Put")
 // 			}
 
-// 			if tree.size != uint(tree2.Size()) {
+// 			if tree.size != uint(tree2.Len()) {
 // 				panic("Size")
 // 			}
 // 		}
 
 // 		for _, v := range removelist {
 
-// 			_, ok := tree2.Remove(v)
-// 			_, ok2 := tree.Remove(v)
+// 			_, ok := tree2.Delete(v)
+// 			_, ok2 := tree.Delete(v)
 // 			if ok != ok2 {
 // 				panic("ok")
 // 			}
@@ -144,7 +144,7 @@ func TestCaseR(t *testing.T) {
 // 			// 	panic("Remove")
 // 			// }
 
-// 			if tree.size != uint(tree2.Size()) {
+// 			if tree.size != uint(tree2.Len()) {
 // 				panic("Remove Size")
 // 			}
 // 		}

@@ -85,11 +85,6 @@ func (as *Stack[T]) Empty() bool {
 	return as.size == 0
 }
 
-// Size return the size of stack
-func (as *Stack[T]) Size() uint {
-	return as.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (as *Stack[T]) Len() int {

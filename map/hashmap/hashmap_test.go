@@ -27,7 +27,7 @@ func TestForce(t *testing.T) {
 
 		for i := 0; i < 200; i++ {
 			v := rand.Intn(100)
-			hm.Set(v, v)
+			hm.Upsert(v, v)
 			set.Add(v, v)
 		}
 
@@ -49,15 +49,15 @@ func TestForce(t *testing.T) {
 			}
 		}
 
-		for i := 0; hm.Size() != 0 && i < 120; i++ {
+		for i := 0; hm.Len() != 0 && i < 120; i++ {
 			k := rand.Intn(100)
 			if rand.OneOf64n(2) {
-				hm.Remove(k)
-				set.Remove(k)
+				hm.Delete(k)
+				set.Delete(k)
 			}
 
 			if rand.OneOf64n(3) {
-				hm.Set(k, k)
+				hm.Upsert(k, k)
 				set.Add(k, k)
 			}
 		}
@@ -89,7 +89,7 @@ func TestCoverPut(t *testing.T) {
 
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			hm.Put(v, v) // 不覆盖 所以kv永远相等
+			hm.InsertIfAbsent(v, v) // 不覆盖 所以kv永远相等
 		}
 
 		for _, s := range hm.Slices() {

@@ -74,7 +74,7 @@ func TestCasePop(t *testing.T) {
 		q.PopFront()
 	}
 
-	if len(q.Values()) != int(q.Size()) {
+	if len(q.Values()) != int(q.Len()) {
 		panic("Values error")
 	}
 
@@ -87,12 +87,12 @@ func TestCasePop(t *testing.T) {
 	})
 
 	q.PushBack(100)
-	if q.Index(q.Size()-1) != 100 {
+	if q.Index(int64(q.Len())-1) != 100 {
 		panic("check error")
 	}
 
 	err := testutils.TryPanic(func() {
-		q.Index(q.Size())
+		q.Index(int64(q.Len()))
 	})
 
 	if err == nil {
@@ -103,16 +103,16 @@ func TestCasePop(t *testing.T) {
 		q.PushBack(i)
 	}
 
-	if q.Index(q.Size()-1) != 15 {
+	if q.Index(int64(q.Len())-1) != 15 {
 		panic("check error")
 	}
 
-	if q.Index(q.Size()-2) != 14 {
+	if q.Index(int64(q.Len())-2) != 14 {
 		panic("check error")
 	}
 
 	err = testutils.TryPanic(func() {
-		q.Index(q.Size())
+		q.Index(int64(q.Len()))
 	})
 	if err == nil {
 		panic("check")
@@ -145,7 +145,7 @@ func TestForce(t *testing.T) {
 				panic("")
 			}
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
@@ -174,11 +174,11 @@ func TestForce(t *testing.T) {
 
 		for n := 0; n < 50; n++ {
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
-			if queue1.Size() != 0 {
+			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					back := queue2.Back()
 					if queue1.PopBack() != back.Value {
@@ -203,11 +203,11 @@ func TestForce(t *testing.T) {
 				}
 			}
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
-			if queue1.Size() != 0 {
+			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					front := queue2.Front()
 					if front.Value != queue1.PopFront() {
@@ -246,7 +246,7 @@ func TestForce(t *testing.T) {
 			panic("")
 		}
 
-		if queue1.Size() != int64(queue2.Len()) {
+		if queue1.Len() != queue2.Len() {
 			panic("")
 		}
 

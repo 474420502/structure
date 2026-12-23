@@ -80,18 +80,13 @@ func (tree *Tree[KEY, VALUE]) IteratorRange() *IteratorRange[KEY, VALUE] {
 	return &IteratorRange[KEY, VALUE]{tree: tree}
 }
 
-// Size return the size of treelist
-func (tree *Tree[KEY, VALUE]) Size() int64 {
-	if root := tree.getRoot(); root != nil {
-		return root.Size
-	}
-	return 0
-}
-
 // Len returns the number of stored keys as an int. It is the preferred
 // cross-package size accessor for new code.
 func (tree *Tree[KEY, VALUE]) Len() int {
-	return int(tree.Size())
+	if root := tree.getRoot(); root != nil {
+		return int(root.Size)
+	}
+	return 0
 }
 
 // Get Get Value from key.
@@ -111,23 +106,11 @@ func (tree *Tree[KEY, VALUE]) PutDuplicate(key KEY, value VALUE, do func(exists 
 	})
 }
 
-// Set Insert the key In treelist, if key exists, cover
-func (tree *Tree[KEY, VALUE]) Set(key KEY, value VALUE) bool {
-	return tree.putWith(key, value, false, true, func(cur *treeNode[KEY, VALUE]) {
-		cur.Slice.Value = value
-	})
-}
-
-// Put Insert the key In treelist, if key exists, ignore
-func (tree *Tree[KEY, VALUE]) Put(key KEY, value VALUE) bool {
-	return tree.putWith(key, value, true, false, nil)
-}
-
 // InsertIfAbsent inserts the key only when it is absent. It returns true when a
 // new entry was inserted and false when the key already existed. It is the
 // preferred explicit name for insert-only writes; Put remains the legacy alias.
 func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	return tree.Put(key, value)
+	return tree.putWith(key, value, true, false, nil)
 }
 
 // Upsert ensures the key exists with the provided value. It returns true when
@@ -137,7 +120,7 @@ func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 		cur.Slice.Value = value
 		return true
 	}
-	tree.Put(key, value)
+	tree.InsertIfAbsent(key, value)
 	return false
 }
 
@@ -234,15 +217,6 @@ func (tree *Tree[KEY, VALUE]) Slices() []Slice[KEY, VALUE] {
 	return result
 }
 
-// Remove remove key and return value that be removed. if not exists, return nil
-func (tree *Tree[KEY, VALUE]) Remove(key KEY) *Slice[KEY, VALUE] {
-	if cur := tree.getNode(key); cur != nil {
-		s := tree.removeNode(cur)
-		return &s
-	}
-	return nil
-}
-
 // RemoveIndex remove key value by index and return value that be removed
 func (tree *Tree[KEY, VALUE]) RemoveIndex(index int64) *Slice[KEY, VALUE] {
 	if cur := tree.index(index); cur != nil {
@@ -298,7 +272,8 @@ func (tree *Tree[KEY, VALUE]) RemoveRange(low, hight KEY) bool {
 	if c > 0 {
 		panic("key2 must greater than key1 or equal to")
 	} else if c == 0 {
-		return tree.Remove(low) != nil
+		_, ok := tree.Delete(low)
+		return ok
 	}
 
 	root := tree.getRangeRoot(low, hight)

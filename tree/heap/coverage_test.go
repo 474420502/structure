@@ -20,8 +20,8 @@ func TestHeapEdges(t *testing.T) {
 		t.Fatal("Pop on empty heap should be false")
 	}
 
-	h.Put(2)
-	h.Put(1)
+	h.Push(2)
+	h.Push(1)
 	if v, ok := h.Top(); !ok || v != 1 {
 		t.Fatalf("Top = %d,%v want 1,true", v, ok)
 	}
@@ -31,7 +31,7 @@ func TestHeapEdges(t *testing.T) {
 		t.Fatal("Reset should empty the heap")
 	}
 
-	h.Put(5)
+	h.Push(5)
 	h.Clear()
 	if !h.Empty() || h.Len() != 0 {
 		t.Fatal("Clear should empty the heap")
@@ -48,7 +48,7 @@ func TestHeapRandomizedOrdering(t *testing.T) {
 	for i := 0; i < 2000; i++ {
 		v := random.Intn(100000)
 		values = append(values, v)
-		h.Put(v)
+		h.Push(v)
 	}
 	sort.Ints(values)
 
@@ -73,7 +73,7 @@ func TestHeapRandomizedOrdering(t *testing.T) {
 func TestHeapDescendingOrdering(t *testing.T) {
 	h := New[int](compare.AnyDesc[int])
 	for _, v := range []int{3, 1, 4, 1, 5, 9, 2, 6} {
-		h.Put(v)
+		h.Push(v)
 	}
 	previous := 1 << 30
 	count := 0

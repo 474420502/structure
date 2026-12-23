@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 import "iter"
 

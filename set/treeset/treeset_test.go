@@ -35,7 +35,7 @@ func TestTreeSet_Add(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			set := New[int, int](compare.Any[int])
 			for _, item := range tt.args.items {
-				set.Set(item, item)
+				set.Upsert(item, item)
 			}
 			// log.Println(set.String(), tt.result)
 			if set.String() != tt.result {
@@ -64,7 +64,7 @@ func TestTreeSet_Add(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			set := New[string, string](compare.ArrayAny[string])
 			for _, item := range tt.args.items {
-				set.Set(item, item)
+				set.Upsert(item, item)
 			}
 
 			if set.String() != tt.result {
@@ -111,11 +111,11 @@ func TestTreeSet_Remove(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			set := New[int, int](compare.Any[int])
 			for _, item := range tt.args.addItems {
-				set.Set(item, item)
+				set.Upsert(item, item)
 			}
 
 			for _, item := range tt.args.removeItems {
-				set.Remove(item)
+				set.Delete(item)
 			}
 
 			if set.String() != tt.result {
@@ -128,10 +128,10 @@ func TestTreeSet_Remove(t *testing.T) {
 func TestTreeSet_Iterator(t *testing.T) {
 	set := New[int, int](compare.Any[int])
 
-	set.Set(5, 5)
-	set.Set(4, 4)
-	set.Set(3, 3)
-	set.Set(5, 5)
+	set.Upsert(5, 5)
+	set.Upsert(4, 4)
+	set.Upsert(3, 3)
+	set.Upsert(5, 5)
 
 	iter := set.Iterator()
 	iter.SeekToFirst()
@@ -196,7 +196,7 @@ func TestForce(t *testing.T) {
 		var hashset map[int]bool = make(map[int]bool)
 		for i := 0; i < 200; i++ {
 			v := rand.Intn(100)
-			set.Set(v, v)
+			set.Upsert(v, v)
 			hashset[v] = true
 		}
 
@@ -248,18 +248,18 @@ func TestTreeSet_Union(t *testing.T) {
 			setA := New[int, int](compare.Any[int])
 			setB := New[int, int](compare.Any[int])
 			for _, v := range tt.a {
-				setA.Set(v, v)
+				setA.Upsert(v, v)
 			}
 			for _, v := range tt.b {
-				setB.Set(v, v)
+				setB.Upsert(v, v)
 			}
 			beforeB := valuesSnapshot(setB)
 			result := setA.Union(setB)
 			if result != setA {
 				t.Fatalf("union should return receiver")
 			}
-			if result.Size() != uint(len(tt.expect)) {
-				t.Errorf("size mismatch: got %d, expect %d", result.Size(), len(tt.expect))
+			if result.Len() != len(tt.expect) {
+				t.Errorf("size mismatch: got %d, expect %d", result.Len(), len(tt.expect))
 			}
 			for _, v := range tt.expect {
 				if !result.Contains(v) {
@@ -295,18 +295,18 @@ func TestTreeSet_Intersection(t *testing.T) {
 			setA := New[int, int](compare.Any[int])
 			setB := New[int, int](compare.Any[int])
 			for _, v := range tt.a {
-				setA.Set(v, v)
+				setA.Upsert(v, v)
 			}
 			for _, v := range tt.b {
-				setB.Set(v, v)
+				setB.Upsert(v, v)
 			}
 			beforeB := valuesSnapshot(setB)
 			result := setA.Intersection(setB)
 			if result != setA {
 				t.Fatalf("intersection should return receiver")
 			}
-			if result.Size() != uint(len(tt.expect)) {
-				t.Errorf("size mismatch: got %d, expect %d, got %v", result.Size(), len(tt.expect), result.Values())
+			if result.Len() != len(tt.expect) {
+				t.Errorf("size mismatch: got %d, expect %d, got %v", result.Len(), len(tt.expect), result.Values())
 			}
 			for _, v := range tt.expect {
 				if !result.Contains(v) {
@@ -342,18 +342,18 @@ func TestTreeSet_Difference(t *testing.T) {
 			setA := New[int, int](compare.Any[int])
 			setB := New[int, int](compare.Any[int])
 			for _, v := range tt.a {
-				setA.Set(v, v)
+				setA.Upsert(v, v)
 			}
 			for _, v := range tt.b {
-				setB.Set(v, v)
+				setB.Upsert(v, v)
 			}
 			beforeB := valuesSnapshot(setB)
 			result := setA.Difference(setB)
 			if result != setA {
 				t.Fatalf("difference should return receiver")
 			}
-			if result.Size() != uint(len(tt.expect)) {
-				t.Errorf("size mismatch: got %d, expect %d, got %v", result.Size(), len(tt.expect), result.Values())
+			if result.Len() != len(tt.expect) {
+				t.Errorf("size mismatch: got %d, expect %d, got %v", result.Len(), len(tt.expect), result.Values())
 			}
 			for _, v := range tt.expect {
 				if !result.Contains(v) {
@@ -376,20 +376,20 @@ func TestTreeSet_UnionRandom(t *testing.T) {
 
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setA.Set(v, v)
+			setA.Upsert(v, v)
 			mapA[v] = true
 			mapUnion[v] = true
 		}
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setB.Set(v, v)
+			setB.Upsert(v, v)
 			mapB[v] = true
 			mapUnion[v] = true
 		}
 
 		result := setA.Union(setB)
-		if result.Size() != uint(len(mapUnion)) {
-			t.Errorf("union size mismatch: got %d, expect %d", result.Size(), len(mapUnion))
+		if result.Len() != len(mapUnion) {
+			t.Errorf("union size mismatch: got %d, expect %d", result.Len(), len(mapUnion))
 		}
 
 		result.Traverse(func(k, v int) bool {
@@ -410,12 +410,12 @@ func TestTreeSet_IntersectionRandom(t *testing.T) {
 
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setA.Set(v, v)
+			setA.Upsert(v, v)
 			mapA[v] = true
 		}
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setB.Set(v, v)
+			setB.Upsert(v, v)
 			mapB[v] = true
 		}
 		for v := range mapA {
@@ -425,8 +425,8 @@ func TestTreeSet_IntersectionRandom(t *testing.T) {
 		}
 
 		result := setA.Intersection(setB)
-		if result.Size() != uint(len(mapIntersection)) {
-			t.Errorf("intersection size mismatch: got %d, expect %d", result.Size(), len(mapIntersection))
+		if result.Len() != len(mapIntersection) {
+			t.Errorf("intersection size mismatch: got %d, expect %d", result.Len(), len(mapIntersection))
 		}
 
 		result.Traverse(func(k, v int) bool {
@@ -447,12 +447,12 @@ func TestTreeSet_DifferenceRandom(t *testing.T) {
 
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setA.Set(v, v)
+			setA.Upsert(v, v)
 			mapA[v] = true
 		}
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(200)
-			setB.Set(v, v)
+			setB.Upsert(v, v)
 			mapB[v] = true
 		}
 		for v := range mapA {
@@ -462,8 +462,8 @@ func TestTreeSet_DifferenceRandom(t *testing.T) {
 		}
 
 		result := setA.Difference(setB)
-		if result.Size() != uint(len(mapDiff)) {
-			t.Errorf("difference size mismatch: got %d, expect %d", result.Size(), len(mapDiff))
+		if result.Len() != len(mapDiff) {
+			t.Errorf("difference size mismatch: got %d, expect %d", result.Len(), len(mapDiff))
 		}
 
 		result.Traverse(func(k, v int) bool {
@@ -478,7 +478,7 @@ func TestTreeSet_DifferenceRandom(t *testing.T) {
 func TestIterator_Clone(t *testing.T) {
 	set := New[int, int](compare.Any[int])
 	for i := 0; i < 10; i++ {
-		set.Set(i, i)
+		set.Upsert(i, i)
 	}
 
 	iter1 := set.Iterator()

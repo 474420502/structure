@@ -20,7 +20,7 @@ func main() {
 
 	log.Println("Size Empty Values String")
 	log.Println(l.String()) // [2 10 3 5 7 7]
-	log.Println(l.Size())   // 6
+	log.Println(l.Len())    // 6
 	log.Println(l.Empty())  // false
 	log.Println(l.Values()) // [2 10 3 5 7 7]
 

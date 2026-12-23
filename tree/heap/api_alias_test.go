@@ -11,8 +11,8 @@ func TestLenAlias(t *testing.T) {
 	if h.Len() != 0 {
 		t.Fatalf("empty heap Len should be 0, got %d", h.Len())
 	}
-	h.Put(2)
-	h.Put(1)
+	h.Push(2)
+	h.Push(1)
 	if h.Len() != 2 {
 		t.Fatalf("Len should report 2, got %d", h.Len())
 	}

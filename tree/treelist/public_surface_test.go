@@ -19,7 +19,7 @@ func TestTreeListPublicSurface(t *testing.T) {
 	}
 
 	for i := 0; i < 20; i++ {
-		tree.Set(i, i*10)
+		tree.Upsert(i, i*10)
 	}
 
 	if tail := tree.Tail(); tail == nil || tail.Key != 19 {

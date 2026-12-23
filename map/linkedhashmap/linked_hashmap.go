@@ -120,14 +120,9 @@ func (lhmap *LinkedHashmap[K, V]) SetFront(key K, value V) bool {
 	return ok
 }
 
-// Put equal to PushBack
-func (lhmap *LinkedHashmap[K, V]) Put(key K, value V) bool {
-	return lhmap.PushBack(key, value)
-}
-
 // InsertIfAbsent inserts a value only when the key does not exist.
 func (lhmap *LinkedHashmap[K, V]) InsertIfAbsent(key K, value V) bool {
-	return lhmap.Put(key, value)
+	return lhmap.PushBack(key, value)
 }
 
 // PushBack equal to Put, if key exists, skip value and return false. size is unchanging
@@ -185,16 +180,6 @@ func (lhmap *LinkedHashmap[K, V]) Get(key K) (V, bool) {
 	return zero, false
 }
 
-// Set if key exists set value and return true. else return false and do nothing.
-func (lhmap *LinkedHashmap[K, V]) Set(key K, value V) bool {
-	if node, ok := lhmap.hmap[key]; ok {
-		node.Key = key
-		node.Value = value
-		return true
-	}
-	return false
-}
-
 // Upsert sets the value and reports whether an existing value was replaced.
 // New keys are appended to the back to match Put semantics.
 func (lhmap *LinkedHashmap[K, V]) Upsert(key K, value V) bool {
@@ -203,7 +188,7 @@ func (lhmap *LinkedHashmap[K, V]) Upsert(key K, value V) bool {
 		node.Value = value
 		return true
 	}
-	lhmap.Put(key, value)
+	lhmap.InsertIfAbsent(key, value)
 	return false
 }
 
@@ -226,7 +211,7 @@ func (lhmap *LinkedHashmap[K, V]) Clear() {
 }
 
 // Remove if key not exists reture nil, false.
-func (lhmap *LinkedHashmap[K, V]) Remove(key K) (V, bool) {
+func (lhmap *LinkedHashmap[K, V]) removeKey(key K) (V, bool) {
 	if node, ok := lhmap.hmap[key]; ok {
 		delete(lhmap.hmap, key)
 		lhmap.remove(node)
@@ -238,7 +223,7 @@ func (lhmap *LinkedHashmap[K, V]) Remove(key K) (V, bool) {
 
 // Delete removes a key and returns the previous value when present.
 func (lhmap *LinkedHashmap[K, V]) Delete(key K) (V, bool) {
-	return lhmap.Remove(key)
+	return lhmap.removeKey(key)
 }
 
 // remove unlink a node from the order list.
@@ -252,11 +237,6 @@ func (lhmap *LinkedHashmap[K, V]) remove(node *hNode[K, V]) {
 // Empty returns true if map does not contain any elements
 func (lhmap *LinkedHashmap[K, V]) Empty() bool {
 	return len(lhmap.hmap) == 0
-}
-
-// Size returns number of elements in the map.
-func (lhmap *LinkedHashmap[K, V]) Size() uint {
-	return uint(len(lhmap.hmap))
 }
 
 // Len returns the number of elements.

@@ -13,11 +13,11 @@ func main() {
 	tree := rbtree.New[int, int](compare.Any[int])
 
 	log.Println("Put InsertIfAbsent Set Upsert")
-	tree.Put(0, 0)
-	tree.Put(4, 4)
-	tree.Put(1, 1)
-	tree.Put(2, 2)
-	tree.Set(3, 3)
+	tree.InsertIfAbsent(0, 0)
+	tree.InsertIfAbsent(4, 4)
+	tree.InsertIfAbsent(1, 1)
+	tree.InsertIfAbsent(2, 2)
+	tree.Upsert(3, 3)
 	log.Println(tree.InsertIfAbsent(3, 99)) // false, key 3 already exists
 	log.Println(tree.Upsert(3, 33))         // true, existing value replaced
 	log.Println(tree.Len())                 // 5

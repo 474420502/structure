@@ -105,7 +105,7 @@ func (iter *Iterator[KEY, VALUE]) seekEqual(key KEY, lessAndGreater int8) bool {
 	} else if lessAndGreater == 0 {
 		iter.pos = -1
 	} else {
-		iter.pos = iter.tree.Size()
+		iter.pos = int64(iter.tree.Len())
 	}
 	return exact
 }
@@ -162,7 +162,7 @@ func (iter *Iterator[KEY, VALUE]) seekThan(key KEY, lessAndGreater int8) bool {
 	} else if lessAndGreater == 0 {
 		iter.pos = -1
 	} else {
-		iter.pos = iter.tree.Size()
+		iter.pos = int64(iter.tree.Len())
 	}
 	return exact
 }

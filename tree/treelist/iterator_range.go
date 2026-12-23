@@ -75,7 +75,7 @@ func (ir *IteratorRange[KEY, VALUE]) Direction() RangeDirection {
 }
 
 // Size get range size
-func (ir *IteratorRange[KEY, VALUE]) Size() int64 {
+func (ir *IteratorRange[KEY, VALUE]) Len() int64 {
 
 	if ir.siter.cur == nil || ir.eiter.cur == nil || ir.siter.idx > ir.eiter.idx {
 		return 0

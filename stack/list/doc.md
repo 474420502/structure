@@ -21,7 +21,6 @@ import liststack "github.com/474420502/structure/stack/list"
 - `Pop() (T, bool)`
 - `Clear()`
 - `Empty() bool`
-- `Size() uint`
 - `Len() int`
 - `Values() []T`
 - `String() string`

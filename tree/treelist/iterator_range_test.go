@@ -8,14 +8,14 @@ import (
 
 	"github.com/474420502/random"
 	"github.com/474420502/structure/compare"
+	testutils "github.com/474420502/structure/internal/testutils"
 	utils "github.com/474420502/structure/internal/testutils"
-	testutils "github.com/474420502/structure/tree/test_utils"
 )
 
 func TestIteratorRange(t *testing.T) {
 	tree := New[[]byte, []byte](compare.ArrayAny[[]byte])
 	for _, v := range testutils.TestedBytesSimlpe {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
 	//	│       ┌── c6
@@ -98,7 +98,7 @@ func TestIteratorRangeForce(t *testing.T) {
 		for i := 0; i < 10; i++ {
 			k := utils.Rangdom(1, 32, r)
 			result = append(result, k)
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 
 		start = result[r.Intn(len(result))]
@@ -134,10 +134,10 @@ func TestIteratorRangeForce(t *testing.T) {
 			if fmt.Sprintf("%v", result) != fmt.Sprintf("%v", result2) {
 				panic("")
 			}
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}
@@ -169,8 +169,8 @@ func TestIteratorRangeForce(t *testing.T) {
 			if fmt.Sprintf("%v", result) != fmt.Sprintf("%v", result2) {
 				panic("")
 			}
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
 				log.Println(result)
@@ -203,10 +203,10 @@ func TestIteratorRangeForce(t *testing.T) {
 			if fmt.Sprintf("%v", result) != fmt.Sprintf("%v", result2) {
 				panic("")
 			}
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}
@@ -237,10 +237,10 @@ func TestIteratorRangeForce(t *testing.T) {
 			if fmt.Sprintf("%v", result) != fmt.Sprintf("%v", result2) {
 				panic("")
 			}
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}
@@ -314,7 +314,7 @@ func TestIteratorRangeForce2(t *testing.T) {
 		for i := 0; i < 10; i++ {
 			k := utils.Rangdom(1, 32, r)
 			result = append(result, k)
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 
 		start = result[r.Intn(len(result))]
@@ -353,10 +353,10 @@ func TestIteratorRangeForce2(t *testing.T) {
 				panic("")
 			}
 
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}
@@ -391,8 +391,8 @@ func TestIteratorRangeForce2(t *testing.T) {
 				panic("")
 			}
 
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
 				log.Println(result)
@@ -428,10 +428,10 @@ func TestIteratorRangeForce2(t *testing.T) {
 				panic("")
 			}
 
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}
@@ -465,10 +465,10 @@ func TestIteratorRangeForce2(t *testing.T) {
 				panic("")
 			}
 
-			if iter.Size() != int64(len(result)) || iter.Size() != int64(len(result2)) {
+			if iter.Len() != int64(len(result)) || iter.Len() != int64(len(result2)) {
 				log.Println("start:", string(start), "end:", string(end))
 				log.Println("siter:", string(iter.siter.cur.Key), "eiter:", string(iter.eiter.cur.Key), iter.siter.idx, iter.eiter.idx)
-				log.Println("range size:", iter.Size(), "result len:", len(result))
+				log.Println("range size:", iter.Len(), "result len:", len(result))
 				log.Println(result)
 				log.Println()
 			}

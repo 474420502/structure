@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 import (
 	"testing"
@@ -32,7 +32,7 @@ func TestSemanticAliases(t *testing.T) {
 		t.Fatalf("Len should report 2, got %d", queue.Len())
 	}
 
-	if !queue.Put(2, "shadow") {
+	if !queue.PutDuplicate(2, "shadow") {
 		t.Fatal("legacy Put should still allow duplicate insertion")
 	}
 	if queue.Len() != 3 {

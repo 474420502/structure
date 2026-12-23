@@ -14,13 +14,13 @@ func main() {
 	tree1 := treelist.New[int, int](compare.Any[int])
 
 	log.Println("Put Set")
-	tree1.Put(0, 0) // true
-	tree1.Put(4, 4)
-	tree1.Put(1, 1)
-	// tree1.Put(2, 2)
-	tree1.Set(4, 4) //   4
-	tree1.Set(3, 3) //   3 insert
-	tree1.Set(7, 7) //   7
+	tree1.InsertIfAbsent(0, 0) // true
+	tree1.InsertIfAbsent(4, 4)
+	tree1.InsertIfAbsent(1, 1)
+	// tree1.InsertIfAbsent(2, 2)
+	tree1.Upsert(4, 4) //   4
+	tree1.Upsert(3, 3) //   3 insert
+	tree1.Upsert(7, 7) //   7
 
 	log.Println("Slices")
 	var results []string
@@ -45,15 +45,15 @@ func main() {
 	log.Println("Intersection UnionSets") //
 	tree2 := treelist.New[int, int](compare.Any[int])
 	// [1 2 5]
-	tree2.Set(1, 1)
-	tree2.Set(3, 3)
-	tree2.Set(5, 5)
+	tree2.Upsert(1, 1)
+	tree2.Upsert(3, 3)
+	tree2.Upsert(5, 5)
 
-	tree3 := tree1.Intersection(tree2)            // Intersection
-	log.Println(Tree2String(tree3), tree3.Size()) // [{1:1} {3:3}] 2
+	tree3 := tree1.Intersection(tree2)           // Intersection
+	log.Println(Tree2String(tree3), tree3.Len()) // [{1:1} {3:3}] 2
 
-	tree3 = tree1.UnionSets(tree2)                // UnionSets
-	log.Println(Tree2String(tree3), tree3.Size()) // [{0:0} {1:1} {3:3} {4:4} {5:5} {7:7}] 6
+	tree3 = tree1.UnionSets(tree2)               // UnionSets
+	log.Println(Tree2String(tree3), tree3.Len()) // [{0:0} {1:1} {3:3} {4:4} {5:5} {7:7}] 6
 
 	// [{0:0} {1:1} {3:3} {4:4} {7:7}]
 	log.Println("Iterator: {Valid Next SeekGE}")
@@ -104,7 +104,7 @@ func main() {
 	})
 	// [{0:0} {1:1} {3:3} {4:4} {7:7} {10:10}]
 	log.Println(Tree2String(tree1))
-	tree1.Remove(10)
+	tree1.Delete(10)
 
 	// [{0:0} {1:1} {3:3} {4:4} {7:7}]. values in order
 	log.Println("Trim TrimByIndex") //
@@ -126,7 +126,7 @@ func main() {
 
 	// [{0:0} {1:1} {3:3} {4:4} {7:7}]
 	log.Println("Remove RemoveHead RemoveTail RemoveIndex")
-	log.Println(tree1.Remove(3))                  // if not exists, return nil. {3:3}
+	log.Println(tree1.Delete(3))                  // if not exists, return nil. {3:3}
 	log.Println(Slice2String(tree1.RemoveHead())) // be removed. return slice -> {0:0}
 	log.Println(Slice2String(tree1.RemoveTail())) // be removed. return slice -> {7:7}
 	log.Println(Tree2String(tree1))               // [{0:0} {1:1} {3:3} {4:4} {7:7}] ->  [{1:1} {4:4}]
@@ -152,7 +152,7 @@ func main2() {
 
 	tree := treelist.New[int, int](compare.Any[int])
 	for _, v := range TestedBytesSimlpe {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 	log.Println(Tree2String(tree))
 	// [{1:1} {4:4} {6:6} {11:11} {13:13} {15:15}]
@@ -213,12 +213,12 @@ func main2() {
 
 func Resotre[KEY, VALUE int](tree1 *treelist.Tree[KEY, VALUE]) {
 	tree1.Clear()
-	tree1.Put(0, 0) // true
-	tree1.Put(4, 4)
-	tree1.Put(1, 1)
-	// tree1.Put(2, 2)
-	tree1.Set(3, 3) //   3 insert
-	tree1.Set(7, 7) //   7
+	tree1.InsertIfAbsent(0, 0) // true
+	tree1.InsertIfAbsent(4, 4)
+	tree1.InsertIfAbsent(1, 1)
+	// tree1.InsertIfAbsent(2, 2)
+	tree1.Upsert(3, 3) //   3 insert
+	tree1.Upsert(7, 7) //   7
 }
 
 func Slice2String[KEY any, VALUE any](s *treelist.Slice[KEY, VALUE]) string {

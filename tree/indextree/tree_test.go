@@ -9,7 +9,7 @@ import (
 
 	"github.com/474420502/random"
 	"github.com/474420502/structure/compare"
-	testutils "github.com/474420502/structure/tree/test_utils"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 func init() {
@@ -19,7 +19,7 @@ func init() {
 func TestGet(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 		if _, ok := tree.Get(i); !ok {
 			t.Error("not ok", i)
 		}
@@ -35,7 +35,7 @@ func TestIndexForce(t *testing.T) {
 		for i := 0; i < 50; i++ {
 			r := rand.Intn(1000)
 
-			if tree.Put(r, r) {
+			if tree.InsertIfAbsent(r, r) {
 				arr = append(arr, r)
 			}
 		}
@@ -53,7 +53,7 @@ func TestIndexForce(t *testing.T) {
 func TestIndex(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 		// log.Println(tree.debugString(true))
 	}
 
@@ -74,7 +74,7 @@ func TestRankForce(t *testing.T) {
 		var arr []int = make([]int, 0, 50)
 		for i := 0; i < 50; i++ {
 			r := rand.Intn(1000)
-			if tree.Put(r, r) {
+			if tree.InsertIfAbsent(r, r) {
 				arr = append(arr, r)
 			}
 		}
@@ -91,7 +91,7 @@ func TestRankForce(t *testing.T) {
 func TestRank(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 		// log.Println(tree.debugString(true))
 	}
 
@@ -108,18 +108,18 @@ func TestRank(t *testing.T) {
 func TestRemove1(t *testing.T) {
 	tree := New(compare.Any[int])
 	for _, i := range testutils.TestedArray {
-		if !tree.Put(i, i) {
+		if !tree.InsertIfAbsent(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
 	for _, v := range tree.Values() {
-		if removed, ok := tree.Remove(v); !ok || removed != v {
+		if removed, ok := tree.Delete(v); !ok || removed != v {
 			t.Error("remove error check it")
 		}
 	}
 
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -127,20 +127,20 @@ func TestRemove1(t *testing.T) {
 func TestRemove2(t *testing.T) {
 	tree := New(compare.Any[int])
 	for _, i := range testutils.TestedBigArray {
-		if !tree.Put(i, i) {
+		if !tree.InsertIfAbsent(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
-	if tree.Size() != int64(len(testutils.TestedBigArray)-4) {
-		t.Error(tree.Size(), tree.Values())
+	if tree.Len() != len(testutils.TestedBigArray)-4 {
+		t.Error(tree.Len(), tree.Values())
 	}
 
 	for _, v := range tree.Values() {
-		tree.Remove(v)
+		tree.Delete(v)
 	}
 
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -150,18 +150,18 @@ func TestRemove3(t *testing.T) {
 	for n := 0; n < 1000; n++ {
 		tree.Clear()
 		for i := 0; i < 100; i += rand.Intn(3) + 1 {
-			tree.Put(i, i)
+			tree.InsertIfAbsent(i, i)
 			// log.Println(tree.debugString(true))
 		}
 
 		for i := 0; i < 10; i += rand.Intn(3) + 1 {
 			v := rand.Intn(100)
 			if _, ok := tree.Get(v); ok {
-				if _, ok := tree.Remove(v); !ok {
+				if _, ok := tree.Delete(v); !ok {
 					t.Error("remove error")
 				}
 			} else {
-				if _, ok := tree.Remove(v); ok {
+				if _, ok := tree.Delete(v); ok {
 					t.Error("remove error")
 				}
 			}
@@ -176,7 +176,7 @@ func TestRemoveRange(t *testing.T) {
 		tree.Clear()
 		var sarr []int
 		for i := 0; i < 100; i += rand.Intn(3) + 1 {
-			tree.Put(i, i)
+			tree.InsertIfAbsent(i, i)
 			sarr = append(sarr, i)
 		}
 
@@ -209,7 +209,7 @@ func TestTrim(t *testing.T) {
 		tree.Clear()
 		var sarr []int
 		for i := 0; i < 100; i += rand.Intn(3) + 1 {
-			tree.Put(i, i)
+			tree.InsertIfAbsent(i, i)
 			sarr = append(sarr, i)
 		}
 
@@ -249,38 +249,38 @@ func TestRemoveRangeIndex(t *testing.T) {
 	tree := New(compare.Any[int])
 
 	v := 0
-	tree.Put(v, v)
+	tree.InsertIfAbsent(v, v)
 	tree.RemoveRangeByIndex(0, 0)
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error()
 	}
 
 	for i := 0; i < 10; i++ {
 		v := i
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 	tree.RemoveRangeByIndex(-1, 20)
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error()
 	}
 
 	for i := 0; i < 10; i++ {
 		v := i
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
-	tree.RemoveRangeByIndex(0, tree.Size()-2)
+	tree.RemoveRangeByIndex(0, int64(tree.Len())-2)
 	k, _ := tree.Index(0)
-	if tree.Size() != 1 || k == 0 {
+	if tree.Len() != 1 || k == 0 {
 		t.Error()
 	}
 
 	for i := 0; i < 10; i++ {
 		v := i
-		tree.Set(v, v)
+		tree.Upsert(v, v)
 	}
 	tree.RemoveRangeByIndex(0, -10)
-	if tree.Size() != 10 {
+	if tree.Len() != 10 {
 		t.Error()
 	}
 }
@@ -296,18 +296,18 @@ func TestRemoveRangeIndexForce(t *testing.T) {
 
 		for i := 0; i < 200; i += rand.Intn(8) + 1 {
 			v := i
-			tree1.Put(v, v)
-			tree2.Put(v, v)
+			tree1.InsertIfAbsent(v, v)
+			tree2.InsertIfAbsent(v, v)
 			priority = append(priority, v)
 		}
 
-		s := rand.Int63n(tree1.Size())
-		e := rand.Int63n(tree1.Size())
+		s := rand.Int63n(int64(tree1.Len()))
+		e := rand.Int63n(int64(tree1.Len()))
 		if s > e {
 			s, e = e, s
 		}
 
-		size := tree1.Size()
+		size := tree1.Len()
 		// log.Println(tree.debugString(true))
 
 		tree1.RemoveRangeByIndex(s, e)
@@ -316,17 +316,17 @@ func TestRemoveRangeIndexForce(t *testing.T) {
 		tree2.RemoveRange(skey, ekey)
 		priority = append(priority[0:s], priority[e+1:]...)
 
-		if int(tree1.Size()) != len(priority) {
-			log.Panic(tree1.Size(), len(priority))
+		if int(tree1.Len()) != len(priority) {
+			log.Panic(tree1.Len(), len(priority))
 		}
-		if e-s+1 != size-tree1.Size() && tree1.Size() != tree2.Size() {
-			log.Panic(e, s, tree1.Size(), size)
+		if e-s+1 != int64(size-tree1.Len()) && tree1.Len() != tree2.Len() {
+			log.Panic(e, s, tree1.Len(), size)
 		}
 
 		for i := 0; i < 200; i += rand.Intn(8) + 1 {
 			v := i
-			tree1.Put(v, v)
-			tree2.Put(v, v)
+			tree1.InsertIfAbsent(v, v)
+			tree2.InsertIfAbsent(v, v)
 		}
 
 		tree1.check()
@@ -345,18 +345,18 @@ func TestTrimIndexForce(t *testing.T) {
 
 		for i := 0; i < 200; i += rand.Intn(4) + 1 {
 			v := i
-			tree1.Put(v, v)
-			tree2.Put(v, v)
+			tree1.InsertIfAbsent(v, v)
+			tree2.InsertIfAbsent(v, v)
 			priority = append(priority, v)
 		}
 
-		s := rand.Int63n(tree1.Size())
-		e := rand.Int63n(tree1.Size())
+		s := rand.Int63n(int64(tree1.Len()))
+		e := rand.Int63n(int64(tree1.Len()))
 		if s > e {
 			s, e = e, s
 		}
 
-		size := tree1.Size()
+		size := tree1.Len()
 
 		tree1.TrimByIndex(s, e)
 		skey := tree2.index(s).Key
@@ -364,11 +364,11 @@ func TestTrimIndexForce(t *testing.T) {
 		tree2.Trim(skey, ekey)
 		priority = priority[s : e+1]
 
-		if int(tree1.Size()) != len(priority) {
-			log.Panic(tree1.Size(), len(priority))
+		if int(tree1.Len()) != len(priority) {
+			log.Panic(tree1.Len(), len(priority))
 		}
-		if e-s+1 != tree1.Size() && tree1.Size() != tree2.Size() {
-			log.Panic(e, s, tree1.Size(), size)
+		if e-s+1 != int64(tree1.Len()) && tree1.Len() != tree2.Len() {
+			log.Panic(e, s, tree1.Len(), size)
 		}
 
 		tree1.check()
@@ -381,22 +381,22 @@ func TestTrimIndex(t *testing.T) {
 
 	tree := New(compare.Any[int])
 
-	tree.Put(0, 0)
+	tree.InsertIfAbsent(0, 0)
 	tree.TrimByIndex(0, 0)
-	if tree.Size() != 1 {
+	if tree.Len() != 1 {
 		t.Error()
 	}
 
 	for i := 0; i < 10; i++ {
 		v := i
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
-	if tree.Size() != 10 {
+	if tree.Len() != 10 {
 		t.Error()
 	}
 	tree.TrimByIndex(8, 9)
-	if tree.Size() != 2 {
+	if tree.Len() != 2 {
 		t.Error()
 	}
 	if tree.IndexOf(8) != 0 {
@@ -429,7 +429,7 @@ func TestAllForce(t *testing.T) {
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
 			dict[v] = i
-			tree1.Set(v, i)
+			tree1.Upsert(v, i)
 
 		}
 
@@ -453,7 +453,7 @@ func TestSimpleForce(t *testing.T) {
 
 		for i := 0; i < 40; i++ {
 			v := rand.Intn(100)
-			tree1.Put(v, v)
+			tree1.InsertIfAbsent(v, v)
 			tree2[v] = v
 		}
 
@@ -464,7 +464,7 @@ func TestSimpleForce(t *testing.T) {
 		}
 
 		for len(tree2) != 0 {
-			i := rand.Intn(int(tree1.Size()))
+			i := rand.Intn(int(tree1.Len()))
 
 			k, v1 := tree1.Index(int64(i))
 			if v2, ok := tree2[k]; !ok || v1 != v2 {
@@ -476,7 +476,7 @@ func TestSimpleForce(t *testing.T) {
 			}
 
 			if rand.Intn(2) == 0 {
-				tree1.Remove(k)
+				tree1.Delete(k)
 				delete(tree2, k)
 			} else {
 				tree1.RemoveIndex(int64(i))
@@ -486,9 +486,9 @@ func TestSimpleForce(t *testing.T) {
 			if rand.Intn(2) == 0 {
 				v := rand.Intn(100)
 				if rand.Intn(2) == 0 {
-					tree1.Put(v, v)
+					tree1.InsertIfAbsent(v, v)
 				} else {
-					tree1.Set(v, v)
+					tree1.Upsert(v, v)
 				}
 				tree2[v] = v
 			}
@@ -514,7 +514,7 @@ func TestSplitContain(t *testing.T) {
 		var priority []int
 		for i := 0; i < 80; i++ {
 			v := rand.Intn(200)
-			if tree1.Put(v, v) {
+			if tree1.InsertIfAbsent(v, v) {
 				priority = append(priority, v)
 			}
 
@@ -580,7 +580,7 @@ func TestSplit(t *testing.T) {
 		var priority []int
 		for i := 0; i < 80; i++ {
 			v := rand.Intn(200)
-			if tree1.Put(v, v) {
+			if tree1.InsertIfAbsent(v, v) {
 				priority = append(priority, v)
 			}
 
@@ -626,7 +626,7 @@ func TestCase(t *testing.T) {
 
 	for i := 0; i < 100; i++ {
 		v := rand.Intn(1000)
-		tree1.Put(v, v)
+		tree1.InsertIfAbsent(v, v)
 	}
 	// log.Println(tree1.debugString(false))
 }

@@ -11,10 +11,10 @@ import (
 )
 
 type benchTree interface {
-	Put(int)
+	InsertIfAbsent(int)
 	Get(int)
-	Remove(int)
-	Size() int
+	Delete(int)
+	Len() int
 	ResetBenchmarkStats()
 	BenchmarkStats() benchStats
 }
@@ -36,20 +36,20 @@ func newIndexTreeAdapter() benchTree {
 	return &indexTreeAdapter{tree: indextree.New(compare.Any[int])}
 }
 
-func (adapter *indexTreeAdapter) Put(key int) {
-	adapter.tree.Put(key, key)
+func (adapter *indexTreeAdapter) InsertIfAbsent(key int) {
+	adapter.tree.InsertIfAbsent(key, key)
 }
 
 func (adapter *indexTreeAdapter) Get(key int) {
 	adapter.tree.Get(key)
 }
 
-func (adapter *indexTreeAdapter) Remove(key int) {
-	adapter.tree.Remove(key)
+func (adapter *indexTreeAdapter) Delete(key int) {
+	adapter.tree.Delete(key)
 }
 
-func (adapter *indexTreeAdapter) Size() int {
-	return int(adapter.tree.Size())
+func (adapter *indexTreeAdapter) Len() int {
+	return int(adapter.tree.Len())
 }
 
 func (adapter *indexTreeAdapter) ResetBenchmarkStats() {
@@ -76,20 +76,20 @@ func newAVLTreeAdapter() benchTree {
 	return &avlTreeAdapter{tree: avl.New[int, int](compare.Any[int])}
 }
 
-func (adapter *avlTreeAdapter) Put(key int) {
-	adapter.tree.Put(key, key)
+func (adapter *avlTreeAdapter) InsertIfAbsent(key int) {
+	adapter.tree.InsertIfAbsent(key, key)
 }
 
 func (adapter *avlTreeAdapter) Get(key int) {
 	adapter.tree.Get(key)
 }
 
-func (adapter *avlTreeAdapter) Remove(key int) {
-	adapter.tree.Remove(key)
+func (adapter *avlTreeAdapter) Delete(key int) {
+	adapter.tree.Delete(key)
 }
 
-func (adapter *avlTreeAdapter) Size() int {
-	return int(adapter.tree.Size())
+func (adapter *avlTreeAdapter) Len() int {
+	return int(adapter.tree.Len())
 }
 
 func (adapter *avlTreeAdapter) ResetBenchmarkStats() {
@@ -116,20 +116,20 @@ func newRBTreeAdapter() benchTree {
 	return &rbTreeAdapter{tree: rbtree.New[int, int](compare.Any[int])}
 }
 
-func (adapter *rbTreeAdapter) Put(key int) {
-	adapter.tree.Put(key, key)
+func (adapter *rbTreeAdapter) InsertIfAbsent(key int) {
+	adapter.tree.InsertIfAbsent(key, key)
 }
 
 func (adapter *rbTreeAdapter) Get(key int) {
 	adapter.tree.Get(key)
 }
 
-func (adapter *rbTreeAdapter) Remove(key int) {
-	adapter.tree.Remove(key)
+func (adapter *rbTreeAdapter) Delete(key int) {
+	adapter.tree.Delete(key)
 }
 
-func (adapter *rbTreeAdapter) Size() int {
-	return int(adapter.tree.Size())
+func (adapter *rbTreeAdapter) Len() int {
+	return int(adapter.tree.Len())
 }
 
 func (adapter *rbTreeAdapter) ResetBenchmarkStats() {
@@ -174,13 +174,13 @@ func benchmarkTreePutRandom(b *testing.B, createTree func() benchTree, prepSize 
 	keys := newBenchKeys(prepSize+b.N, 12345)
 	tree := createTree()
 	for i := 0; i < prepSize; i++ {
-		tree.Put(keys[i])
+		tree.InsertIfAbsent(keys[i])
 	}
 	tree.ResetBenchmarkStats()
 	b.StartTimer()
 
 	for i := 0; i < b.N; i++ {
-		tree.Put(keys[i+prepSize])
+		tree.InsertIfAbsent(keys[i+prepSize])
 	}
 
 	stats := tree.BenchmarkStats()
@@ -193,7 +193,7 @@ func benchmarkTreePutSequential(b *testing.B, createTree func() benchTree, prepS
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
-		tree.Put(prepSize + i)
+		tree.InsertIfAbsent(prepSize + i)
 	}
 
 	stats := tree.BenchmarkStats()
@@ -210,7 +210,7 @@ func benchmarkTreeRemoveRandom(b *testing.B, createTree func() benchTree, prepSi
 	epochActive := false
 
 	for i := 0; i < b.N; i++ {
-		if tree.Size() == 0 {
+		if tree.Len() == 0 {
 			if epochActive {
 				stats := tree.BenchmarkStats()
 				totalSingleRotations += stats.singleRotations
@@ -223,9 +223,9 @@ func benchmarkTreeRemoveRandom(b *testing.B, createTree func() benchTree, prepSi
 			tree.ResetBenchmarkStats()
 			for j := 0; j < prepSize; j++ {
 				value := random.Intn(prepSize)
-				before := tree.Size()
-				tree.Put(value)
-				if tree.Size() != before {
+				before := tree.Len()
+				tree.InsertIfAbsent(value)
+				if tree.Len() != before {
 					removeList = append(removeList, value)
 				}
 
@@ -237,7 +237,7 @@ func benchmarkTreeRemoveRandom(b *testing.B, createTree func() benchTree, prepSi
 			b.StartTimer()
 		}
 
-		tree.Remove(removeList[removeIndex])
+		tree.Delete(removeList[removeIndex])
 		removeIndex++
 	}
 
@@ -256,7 +256,7 @@ func benchmarkTreeMixed(b *testing.B, createTree func() benchTree, prepSize int)
 
 	b.StopTimer()
 	for i := 0; i < prepSize; i++ {
-		tree.Put(random.Intn(prepSize * 2))
+		tree.InsertIfAbsent(random.Intn(prepSize * 2))
 	}
 	tree.ResetBenchmarkStats()
 	b.StartTimer()
@@ -265,11 +265,11 @@ func benchmarkTreeMixed(b *testing.B, createTree func() benchTree, prepSize int)
 		value := random.Intn(prepSize * 2)
 		switch i % 3 {
 		case 0:
-			tree.Put(value)
+			tree.InsertIfAbsent(value)
 		case 1:
 			tree.Get(value)
 		default:
-			tree.Remove(value)
+			tree.Delete(value)
 		}
 	}
 
@@ -440,7 +440,7 @@ func benchmarkTreeGetRandom(b *testing.B, createTree func() benchTree, prepSize 
 	tree := createTree()
 	for i := 0; i < prepSize; i++ {
 		keys[i] = random.Int()
-		tree.Put(keys[i])
+		tree.InsertIfAbsent(keys[i])
 	}
 	b.StartTimer()
 
@@ -455,7 +455,7 @@ func benchmarkTreeGetSequential(b *testing.B, createTree func() benchTree, prepS
 	b.StopTimer()
 	tree := createTree()
 	for i := 0; i < prepSize; i++ {
-		tree.Put(i)
+		tree.InsertIfAbsent(i)
 	}
 	b.StartTimer()
 
@@ -473,7 +473,7 @@ func benchmarkTreeGetMixed(b *testing.B, createTree func() benchTree, prepSize i
 	tree := createTree()
 	for i := 0; i < prepSize; i++ {
 		keys[i] = random.Intn(prepSize * 2)
-		tree.Put(keys[i])
+		tree.InsertIfAbsent(keys[i])
 	}
 	for i := 0; i < prepSize*2; i++ {
 		keys[i] = random.Intn(prepSize * 2)

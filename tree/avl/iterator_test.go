@@ -13,7 +13,7 @@ import (
 func TestNextPrev(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 10; i++ {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -97,7 +97,7 @@ func TestDefault(t *testing.T) {
 	var data []int = []int{4, 0, 41, 27, 64, 13, 16, 32, 18, 39, 56, 70, 20, 43, 72, 92, 85, 69}
 	tree := New[int, int](compare.Any[int])
 	for _, v := range data {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 	// log.Println(tree.view())
 
@@ -180,7 +180,7 @@ func TestDefault(t *testing.T) {
 func TestSeekFor(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 20; i += 2 {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
 	log.Println(tree.view())
@@ -249,7 +249,7 @@ func TestIteratorForce(t *testing.T) {
 		var priority []int
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
-			if tree.Put(v, v) {
+			if tree.InsertIfAbsent(v, v) {
 				priority = append(priority, v)
 			}
 
@@ -274,7 +274,7 @@ func TestIteratorForce(t *testing.T) {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
-			for i := idx; i < int(tree.Size()); i++ {
+			for i := idx; i < int(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -299,7 +299,7 @@ func TestIteratorForce(t *testing.T) {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
-			for i := idx - 1; i < int(tree.Size()); i++ {
+			for i := idx - 1; i < int(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -340,7 +340,7 @@ func TestIteratorForce2(t *testing.T) {
 		var priority []int
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
-			if tree.Put(v, v) {
+			if tree.InsertIfAbsent(v, v) {
 				priority = append(priority, v)
 			}
 
@@ -365,7 +365,7 @@ func TestIteratorForce2(t *testing.T) {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
-			for i := idx; i < int(tree.Size()); i++ {
+			for i := idx; i < int(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -394,7 +394,7 @@ func TestIteratorForce2(t *testing.T) {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
-			for i := idx - 1; i < int(tree.Size()); i++ {
+			for i := idx - 1; i < int(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -431,7 +431,7 @@ func TestIteratorForce2(t *testing.T) {
 func TestDefaultSeek(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 10; i += 2 {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 	utils.Expect("[0 2 4 6 8]", tree.Values())
 	iter := tree.Iterator()
@@ -464,7 +464,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("false true 6", iter.SeekGT(5), iter.Valid(), iter.Value())
 
 	// 测试在树中间插入新元素后的情况
-	tree.Set(5, 5)
+	tree.Upsert(5, 5)
 	utils.Expect("[0 2 4 5 6 8]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("true true 5", iter.SeekLE(5), iter.Valid(), iter.Value())
@@ -473,7 +473,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("true true 6", iter.SeekGT(5), iter.Valid(), iter.Value())
 
 	// 测试在树头部插入新元素后的情况
-	tree.Set(-2, -2)
+	tree.Upsert(-2, -2)
 	utils.Expect("[-2 0 2 4 5 6 8]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("true true -2", iter.SeekLE(-2), iter.Valid(), iter.Value())
@@ -482,7 +482,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("false true -2", iter.SeekGT(-3), iter.Valid(), iter.Value())
 
 	// 测试在树尾部插入新元素后的情况
-	tree.Set(10, 10)
+	tree.Upsert(10, 10)
 	utils.Expect("[-2 0 2 4 5 6 8 10]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("false true 10", iter.SeekLE(11), iter.Valid(), iter.Value())
@@ -491,7 +491,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("false false", iter.SeekGT(11), iter.Valid())
 
 	// 测试从中间删除元素后的情况
-	tree.Remove(4)
+	tree.Delete(4)
 	utils.Expect("[-2 0 2 5 6 8 10]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("true true 5", iter.SeekLE(5), iter.Valid(), iter.Value())
@@ -500,7 +500,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("true true 6", iter.SeekGT(5), iter.Valid(), iter.Value())
 
 	// 测试从头部删除元素后的情况
-	tree.Remove(-2)
+	tree.Delete(-2)
 	utils.Expect("[0 2 5 6 8 10]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("false false", iter.SeekLE(-1), iter.Valid())
@@ -509,7 +509,7 @@ func TestDefaultSeek(t *testing.T) {
 	utils.Expect("true true 2", iter.SeekGT(0), iter.Valid(), iter.Value())
 
 	// 插入重复元素
-	tree.Set(5, 5)
+	tree.Upsert(5, 5)
 	utils.Expect("[0 2 5 6 8 10]", tree.Values())
 	iter = tree.Iterator()
 	utils.Expect("true true 5", iter.SeekLE(5), iter.Valid(), iter.Value())
@@ -542,8 +542,8 @@ func TestDefaultSeek(t *testing.T) {
 // 		for n := 1; n < 64; n++ {
 // 			buf = append(buf, byte(rand.Intn(256)))
 // 		}
-// 		is := tree1.Set(buf, buf)
-// 		if tree2.Set(buf, buf) != is {
+// 		is := tree1.Upsert(buf, buf)
+// 		if tree2.Upsert(buf, buf) != is {
 // 			t.Error("tree1 Set is not equal to tree2")
 // 			panic(nil)
 // 		}

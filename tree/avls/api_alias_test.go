@@ -32,7 +32,7 @@ func TestSemanticAliases(t *testing.T) {
 		t.Fatalf("Len should report 2, got %d", tree.Len())
 	}
 
-	if tree.Put(2, "shadow") != true {
+	if tree.PutDuplicate(2, "shadow") != true {
 		t.Fatal("legacy Put should still allow duplicate insertion")
 	}
 	if tree.Len() != 3 {

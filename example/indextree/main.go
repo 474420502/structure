@@ -74,8 +74,8 @@ func main1() {
 	// 	└── 6
 	// 		└── 1
 
-	tree.Put(15, 15)
-	tree.Put(16, 16)
+	tree.InsertIfAbsent(15, 15)
+	tree.InsertIfAbsent(16, 16)
 	log.Println(tree.String())
 	//	│       ┌── 16
 	//	│   ┌── 15

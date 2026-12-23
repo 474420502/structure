@@ -66,7 +66,7 @@ func BenchmarkCase2(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		v := r.Int()
 
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 }
 
@@ -278,13 +278,13 @@ func TestRemove(t *testing.T) {
 		t.Error(v)
 	}
 
-	if l.Size() != 1 {
+	if l.Len() != 1 {
 		t.Error(v)
 	}
 
 	v = l.Remove(0)
-	if v != uint(4) && l.Size() != 0 {
-		t.Error(v, "size = ", l.Size())
+	if v != uint(4) && l.Len() != 0 {
+		t.Error(v, "size = ", l.Len())
 	}
 
 }
@@ -345,7 +345,7 @@ func TestRemain(t *testing.T) {
 
 	l.Clear()
 
-	if l.Size() != 0 {
+	if l.Len() != 0 {
 		t.Error("Size != 0")
 	}
 }

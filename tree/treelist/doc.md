@@ -18,9 +18,7 @@ import "github.com/474420502/structure/tree/treelist"
 ## API Snapshot
 
 - `New[KEY, VALUE any](comp compare.Compare[KEY]) *Tree[KEY, VALUE]`
-- `Put(key KEY, value VALUE) bool`
 - `PutDuplicate(key KEY, value VALUE, do func(exists *Slice[KEY, VALUE])) bool`
-- `Set(key KEY, value VALUE) bool`
 - `InsertIfAbsent(key KEY, value VALUE) bool`
 - `Upsert(key KEY, value VALUE) bool`
 - `Get(key KEY) (VALUE, bool)`
@@ -30,7 +28,6 @@ import "github.com/474420502/structure/tree/treelist"
 - `IndexOf(key KEY) int64`
 - `Head() *Slice[KEY, VALUE]`
 - `Tail() *Slice[KEY, VALUE]`
-- `Remove(key KEY) *Slice[KEY, VALUE]`
 - `RemoveIndex(index int64) *Slice[KEY, VALUE]`
 - `RemoveHead() *Slice[KEY, VALUE]`
 - `RemoveTail() *Slice[KEY, VALUE]`
@@ -56,7 +53,7 @@ The iterator supports:
 The range iterator supports:
 
 - `GE2LE`, `GT2LE`, `GE2LT`, `GT2LT`
-- `SetDirection`, `Direction`, `Size`, `Range`
+- `SetDirection`, `Direction`, `Len`, `Range`
 
 ## Notes
 

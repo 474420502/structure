@@ -74,55 +74,6 @@ func (s *SkipList[KEY, VALUE]) randomLevel() int {
 	return level
 }
 
-func (s *SkipList[KEY, VALUE]) Put(key KEY, value VALUE) bool {
-	s.lock.Lock()
-	defer s.lock.Unlock()
-
-	update := make([]*Node[KEY, VALUE], MaxLevel)
-	for i := 0; i < MaxLevel; i++ {
-		update[i] = s.header
-	}
-	current := s.header
-
-	for i := s.level - 1; i >= 0; i-- {
-		for current.Forward[i] != nil && s.compare(current.Forward[i].Key, key) < 0 {
-			current = current.Forward[i]
-		}
-		update[i] = current
-	}
-
-	if current.Forward[0] != nil && s.compare(current.Forward[0].Key, key) == 0 {
-		current.Forward[0].Value = value
-		return false
-	}
-
-	newLevel := s.randomLevel()
-	if newLevel >= s.level {
-		for i := s.level; i < newLevel; i++ {
-			update[i] = s.header
-		}
-		s.level = newLevel + 1
-	}
-
-	if s.level > s.maxLevel {
-		s.level = s.maxLevel
-	}
-
-	newNode := &Node[KEY, VALUE]{
-		Key:     key,
-		Value:   value,
-		Forward: make([]*Node[KEY, VALUE], newLevel),
-	}
-
-	for i := 0; i < newLevel; i++ {
-		newNode.Forward[i] = update[i].Forward[i]
-		update[i].Forward[i] = newNode
-	}
-
-	s.size++
-	return true
-}
-
 func (s *SkipList[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 	s.lock.RLock()
 	defer s.lock.RUnlock()
@@ -142,7 +93,7 @@ func (s *SkipList[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 	return zero, false
 }
 
-func (s *SkipList[KEY, VALUE]) Remove(key KEY) *Slice[KEY, VALUE] {
+func (s *SkipList[KEY, VALUE]) remove(key KEY) *Slice[KEY, VALUE] {
 	s.lock.Lock()
 	defer s.lock.Unlock()
 
@@ -178,16 +129,10 @@ func (s *SkipList[KEY, VALUE]) Remove(key KEY) *Slice[KEY, VALUE] {
 	return &Slice[KEY, VALUE]{Key: current.Key, Value: current.Value}
 }
 
-func (s *SkipList[KEY, VALUE]) Size() int64 {
-	s.lock.RLock()
-	defer s.lock.RUnlock()
-	return s.size
-}
-
 // Len returns the number of stored keys as an int. It is the preferred
 // cross-package size accessor for new code.
 func (s *SkipList[KEY, VALUE]) Len() int {
-	return int(s.Size())
+	return int(s.size)
 }
 
 func (s *SkipList[KEY, VALUE]) Iterator() *Iterator[KEY, VALUE] {
@@ -477,7 +422,7 @@ func (s *SkipList[KEY, VALUE]) RemoveHead() *Slice[KEY, VALUE] {
 	if s.size == 0 {
 		return nil
 	}
-	return s.Remove(s.header.Forward[0].Key)
+	return s.remove(s.header.Forward[0].Key)
 }
 
 func (s *SkipList[KEY, VALUE]) RemoveTail() *Slice[KEY, VALUE] {
@@ -525,10 +470,6 @@ func (s *SkipList[KEY, VALUE]) RemoveTail() *Slice[KEY, VALUE] {
 	return &Slice[KEY, VALUE]{Key: current.Key, Value: current.Value}
 }
 
-func (s *SkipList[KEY, VALUE]) Set(key KEY, value VALUE) bool {
-	return s.Put(key, value)
-}
-
 // InsertIfAbsent inserts the key only when it is absent. It returns true when a
 // new entry was inserted and false when the key already existed.
 func (s *SkipList[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
@@ -559,7 +500,7 @@ func (s *SkipList[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 // Delete removes key if present and returns the removed value and true. It
 // returns the zero value and false when the key is absent.
 func (s *SkipList[KEY, VALUE]) Delete(key KEY) (value VALUE, ok bool) {
-	if removed := s.Remove(key); removed != nil {
+	if removed := s.remove(key); removed != nil {
 		return removed.Value, true
 	}
 	return value, false
@@ -824,7 +765,7 @@ func (s *SkipList[KEY, VALUE]) UnionSets(other *SkipList[KEY, VALUE]) *SkipList[
 
 	current := s.header.Forward[0]
 	for current != nil {
-		result.Put(current.Key, current.Value)
+		result.Upsert(current.Key, current.Value)
 		current = current.Forward[0]
 	}
 
@@ -833,7 +774,7 @@ func (s *SkipList[KEY, VALUE]) UnionSets(other *SkipList[KEY, VALUE]) *SkipList[
 
 	current = other.header.Forward[0]
 	for current != nil {
-		result.Put(current.Key, current.Value)
+		result.Upsert(current.Key, current.Value)
 		current = current.Forward[0]
 	}
 

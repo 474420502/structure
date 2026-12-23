@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/474420502/structure/compare"
+	testutils "github.com/474420502/structure/internal/testutils"
 	"github.com/474420502/structure/tree/avl"
-	testutils "github.com/474420502/structure/tree/test_utils"
 )
 
 func newBenchDataWithSeed(n int, seed int64) []int64 {
@@ -25,7 +25,7 @@ func BenchmarkPut(b *testing.B) {
 		tree := New(compare.Any[int64])
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Put(data[i], data[i])
+			tree.InsertIfAbsent(data[i], data[i])
 		}
 	})
 
@@ -33,7 +33,7 @@ func BenchmarkPut(b *testing.B) {
 		tree := avl.New[int64, int64](compare.Any[int64])
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Put(data[i], data[i])
+			tree.InsertIfAbsent(data[i], data[i])
 		}
 	})
 }
@@ -43,7 +43,7 @@ func BenchmarkPutSequential(b *testing.B) {
 		tree := New(compare.Any[int])
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Put(i, i)
+			tree.InsertIfAbsent(i, i)
 		}
 	})
 
@@ -51,7 +51,7 @@ func BenchmarkPutSequential(b *testing.B) {
 		tree := avl.New[int, int](compare.Any[int])
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Put(i, i)
+			tree.InsertIfAbsent(i, i)
 		}
 	})
 }
@@ -61,12 +61,12 @@ func BenchmarkGet(b *testing.B) {
 
 	tree1 := New(compare.Any[int64])
 	for i := 0; i < 1000000; i++ {
-		tree1.Put(data[i], data[i])
+		tree1.InsertIfAbsent(data[i], data[i])
 	}
 
 	tree2 := avl.New[int64, int64](compare.Any[int64])
 	for i := 0; i < 1000000; i++ {
-		tree2.Put(data[i], data[i])
+		tree2.InsertIfAbsent(data[i], data[i])
 	}
 
 	b.Run("indextree", func(b *testing.B) {
@@ -89,11 +89,11 @@ func BenchmarkRemove(b *testing.B) {
 		data := newBenchDataWithSeed(b.N, 12345)
 		tree := New(compare.Any[int64])
 		for i := 0; i < b.N; i++ {
-			tree.Put(data[i], data[i])
+			tree.InsertIfAbsent(data[i], data[i])
 		}
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Remove(data[i])
+			tree.Delete(data[i])
 		}
 	})
 
@@ -101,11 +101,11 @@ func BenchmarkRemove(b *testing.B) {
 		data := newBenchDataWithSeed(b.N, 12345)
 		tree := avl.New[int64, int64](compare.Any[int64])
 		for i := 0; i < b.N; i++ {
-			tree.Put(data[i], data[i])
+			tree.InsertIfAbsent(data[i], data[i])
 		}
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			tree.Remove(data[i])
+			tree.Delete(data[i])
 		}
 	})
 }
@@ -114,7 +114,7 @@ func BenchmarkPutStringKey(b *testing.B) {
 	tree := NewWithValue[[]byte, int](compare.ArrayAny[[]byte])
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		tree.Put([]byte(string(rune(i))), i)
+		tree.InsertIfAbsent([]byte(string(rune(i))), i)
 	}
 }
 
@@ -123,7 +123,7 @@ func BenchmarkIndexOnly(b *testing.B) {
 
 	tree := New(compare.Any[int64])
 	for i := 0; i < 1000000; i++ {
-		tree.Put(data[i], data[i])
+		tree.InsertIfAbsent(data[i], data[i])
 	}
 
 	b.ResetTimer()
@@ -137,7 +137,7 @@ func BenchmarkIndexOfOnly(b *testing.B) {
 
 	tree := New(compare.Any[int64])
 	for i := 0; i < 1000000; i++ {
-		tree.Put(data[i], data[i])
+		tree.InsertIfAbsent(data[i], data[i])
 	}
 
 	b.ResetTimer()
@@ -152,10 +152,10 @@ func TestHeight(t *testing.T) {
 
 	for i := 0; i < 5000; i++ {
 		v := rand.Int63()
-		itree.Put(v, v)
-		avltree.Put(v, v)
+		itree.InsertIfAbsent(v, v)
+		avltree.InsertIfAbsent(v, v)
 
-		if itree.Size() != int64(avltree.Size()) {
+		if itree.Len() != avltree.Len() {
 			t.Fatal("size mismatch")
 		}
 
@@ -172,7 +172,7 @@ func TestPutAndIndexFromDataFile(t *testing.T) {
 	if testutils.LoadData("BenchmarkPut", data) {
 		tree := New(compare.Any[int64])
 		for _, v := range data {
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
 		tree.check()
 	}

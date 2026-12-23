@@ -35,7 +35,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("avl", func(t *testing.T) {
 		tree := avl.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -48,7 +48,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("avls", func(t *testing.T) {
 		tree := avls.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -58,7 +58,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("treeset", func(t *testing.T) {
 		set := treeset.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			set.Set(k, k)
+			set.Upsert(k, k)
 		}
 		var got []int
 		set.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -68,7 +68,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("priority", func(t *testing.T) {
 		queue := priority.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			queue.Put(k, k)
+			queue.InsertIfAbsent(k, k)
 		}
 		var got []int
 		queue.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -78,7 +78,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("indextree", func(t *testing.T) {
 		tree := indextree.New[int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -88,7 +88,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("btree", func(t *testing.T) {
 		tree := btree.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -98,7 +98,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("rbtree", func(t *testing.T) {
 		tree := rbtree.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(k, v int) bool { got = append(got, k); return true })
@@ -108,7 +108,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("skiplist", func(t *testing.T) {
 		list := skiplist.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			list.Put(k, k)
+			list.InsertIfAbsent(k, k)
 		}
 		var got []int
 		list.Traverse(func(s *skiplist.Slice[int, int]) bool { got = append(got, s.Key); return true })
@@ -118,7 +118,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("treelist", func(t *testing.T) {
 		tree := treelist.New[int, int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			tree.Put(k, k)
+			tree.InsertIfAbsent(k, k)
 		}
 		var got []int
 		tree.Traverse(func(s *treelist.Slice[int, int]) bool { got = append(got, s.Key); return true })
@@ -128,7 +128,7 @@ func TestStandardComparatorAcrossContainers(t *testing.T) {
 	t.Run("heap", func(t *testing.T) {
 		h := heap.New[int](compare.Any[int])
 		for _, k := range consistencyKeys {
-			h.Put(k)
+			h.Push(k)
 		}
 		var got []int
 		for {

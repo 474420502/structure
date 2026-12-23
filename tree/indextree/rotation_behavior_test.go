@@ -9,7 +9,7 @@ import (
 func TestDoubleRotationOnPutRightLeft(t *testing.T) {
 	tree := New(compare.Any[int])
 	for _, key := range []int{1, 3, 2} {
-		tree.Put(key, key)
+		tree.InsertIfAbsent(key, key)
 	}
 
 	stats := tree.BenchmarkStats()
@@ -28,7 +28,7 @@ func TestDoubleRotationOnPutRightLeft(t *testing.T) {
 func TestDoubleRotationOnPutLeftRight(t *testing.T) {
 	tree := New(compare.Any[int])
 	for _, key := range []int{3, 1, 2} {
-		tree.Put(key, key)
+		tree.InsertIfAbsent(key, key)
 	}
 
 	stats := tree.BenchmarkStats()
@@ -47,7 +47,7 @@ func TestDoubleRotationOnPutLeftRight(t *testing.T) {
 func TestSequentialPutUsesOnlySingleRotations(t *testing.T) {
 	tree := New(compare.Any[int])
 	for key := 0; key < 1000; key++ {
-		tree.Put(key, key)
+		tree.InsertIfAbsent(key, key)
 	}
 
 	stats := tree.BenchmarkStats()
@@ -63,7 +63,7 @@ func TestRandomPutTriggersDoubleRotations(t *testing.T) {
 	data := newBenchDataWithSeed(10000, 12345)
 	tree := New(compare.Any[int64])
 	for _, key := range data {
-		tree.Put(key, key)
+		tree.InsertIfAbsent(key, key)
 	}
 
 	stats := tree.BenchmarkStats()

@@ -12,7 +12,7 @@ package treeset
 
 // Add Not Cover the key of node. if item exists. return false
 // func (set *TreeSet[KEY, VALUE]) Add(item KEY, value VALUE) bool {
-// 	return set.tree.Put(item, value)
+// 	return set.tree.InsertIfAbsent(item, value)
 
 // }
 
@@ -21,12 +21,12 @@ package treeset
 // like add(). if compare is special, will cover key.
 // eg. k1 = {a:1,b:2}. k2 = {a:1, b:3}.  k1.a == k2.a. the key will be covered by k2
 // func (set *TreeSet[KEY, VALUE]) Set(item KEY, value VALUE) bool {
-// 	return set.tree.Set(item, value)
+// 	return set.tree.Upsert(item, value)
 // }
 
 // Remove
 // func (set *TreeSet[KEY, VALUE]) Remove(item KEY) {
-// 	set.tree.Remove(item)
+// 	set.tree.Delete(item)
 // }
 
 // Values
@@ -44,7 +44,7 @@ package treeset
 
 // Empty
 // func (set *TreeSet[KEY, VALUE]) Empty() bool {
-// 	return set.Size() == 0
+// 	return set.Len() == 0
 // }
 
 // Clear
@@ -54,7 +54,7 @@ package treeset
 
 // Size
 // func (set *TreeSet[KEY, VALUE]) Size() uint {
-// 	return set.tree.Size()
+// 	return set.tree.Len()
 // }
 
 // Iterator avl Iterator

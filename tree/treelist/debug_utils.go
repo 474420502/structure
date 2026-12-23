@@ -153,8 +153,8 @@ func (tree *Tree[KEY, VALUE]) debugString(isSuffix bool) string {
 		start = start.Direct[1]
 	}
 	str = str[0:len(str)-1] + "(" + strconv.Itoa(i) + ")"
-	if i != int(tree.Size()) {
-		log.Panicf("error:list size is not equal tree size %d, %d\n%s", i, tree.Size(), str)
+	if i != int(tree.Len()) {
+		log.Panicf("error:list size is not equal tree size %d, %d\n%s", i, tree.Len(), str)
 	}
 
 	return str

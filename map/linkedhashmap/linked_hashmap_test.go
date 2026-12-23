@@ -29,7 +29,7 @@ func TestPush(t *testing.T) {
 		t.Error(lhm.String())
 	}
 
-	lhm.Put(5, 5)
+	lhm.InsertIfAbsent(5, 5)
 	if lhm.String() != "[{4:4} {1:1} {2:2} {3:3} {5:5}]" {
 		t.Error(lhm.String())
 	}
@@ -40,7 +40,7 @@ func TestLinkedHashMapAlias(t *testing.T) {
 		t.Fatal("New should return a usable LinkedHashMap alias")
 	}
 
-	lhm.Put(1, 1)
+	lhm.InsertIfAbsent(1, 1)
 	if value, ok := lhm.Get(1); !ok || value != 1 {
 		t.Fatalf("LinkedHashMap alias should behave like LinkedHashmap, got (%v, %v)", value, ok)
 	}
@@ -56,7 +56,7 @@ func TestBase(t *testing.T) {
 		t.Error("why lhm Enpty, check it")
 	}
 
-	if lhm.Size() != 10 {
+	if lhm.Len() != 10 {
 		t.Error("why lhm Size != 10, check it")
 	}
 
@@ -65,7 +65,7 @@ func TestBase(t *testing.T) {
 		t.Error("why lhm Clear not Empty, check it")
 	}
 
-	if lhm.Size() != 0 {
+	if lhm.Len() != 0 {
 		t.Error("why lhm Size != 0, check it")
 	}
 }
@@ -80,7 +80,7 @@ func TestGet(t *testing.T) {
 		lhm.PushBack(i, i)
 	}
 
-	if lhm.Size() != 10 {
+	if lhm.Len() != 10 {
 		t.Error("why lhm Size != 10, check it")
 	}
 
@@ -109,8 +109,8 @@ func TestRemove(t *testing.T) {
 			t.Error(lhm.String(), resultStr)
 		}
 
-		lhm.Remove(i)
-		if lhm.Size() != 9-uint(i) {
+		lhm.Delete(i)
+		if lhm.Len() != 9-i {
 			t.Error("why lhm Size != ", uint(9-i), ", check it")
 		}
 
@@ -118,8 +118,8 @@ func TestRemove(t *testing.T) {
 		resultStr = fmt.Sprintf("%v", slices)
 	}
 
-	if lhm.Size() != 0 {
-		t.Error(lhm.Size())
+	if lhm.Len() != 0 {
+		t.Error(lhm.Len())
 	}
 
 	for i := 0; i < 10; i++ {
@@ -128,7 +128,7 @@ func TestRemove(t *testing.T) {
 
 	for i := 0; i < 10; i++ {
 		if i >= 5 {
-			lhm.Remove(i)
+			lhm.Delete(i)
 		}
 	}
 
@@ -159,7 +159,7 @@ func TestForce(t *testing.T) {
 		for i := 0; i < 20; i++ {
 			v := rand.Intn(20)
 			if rand.Bool() {
-				if hm.Put(v, v) {
+				if hm.InsertIfAbsent(v, v) {
 					l.PushBack(v)
 				}
 			} else {
@@ -182,7 +182,7 @@ func TestForce(t *testing.T) {
 			}
 		}
 
-		if set.Size() != hm.Size() {
+		if set.Len() != hm.Len() {
 			panic("")
 		}
 
@@ -204,10 +204,10 @@ func TestForce(t *testing.T) {
 			panic("")
 		}
 
-		for i := 0; hm.Size() != 0 && i < 120; i++ {
+		for i := 0; hm.Len() != 0 && i < 120; i++ {
 			k := rand.Intn(100)
 			if rand.OneOf64n(2) {
-				if _, ok := hm.Remove(k); ok {
+				if _, ok := hm.Delete(k); ok {
 					cur := l.Front()
 					for cur != nil {
 						if cur.Value == k {
@@ -217,12 +217,12 @@ func TestForce(t *testing.T) {
 						cur = cur.Next()
 					}
 				}
-				set.Remove(k)
+				set.Delete(k)
 			}
 
 			if rand.OneOf64n(3) {
 				if rand.OneOf64n(2) {
-					hm.Put(k, k)
+					hm.InsertIfAbsent(k, k)
 					set.Add(k, k)
 				} else {
 					hm.PushFront(k, k)
@@ -230,7 +230,7 @@ func TestForce(t *testing.T) {
 				}
 			}
 
-			if set.Size() != hm.Size() {
+			if set.Len() != hm.Len() {
 				panic("")
 			}
 
@@ -314,12 +314,12 @@ func TestForceCover(t *testing.T) {
 			panic("")
 		}
 
-		for i := 0; hm.Size() != 0 && i < 120; i++ {
+		for i := 0; hm.Len() != 0 && i < 120; i++ {
 
 			if rand.OneOf64n(2) {
 				k := rand.Intn(100)
 				if kv, ok := m[k]; ok {
-					v, ok := hm.Remove(k)
+					v, ok := hm.Delete(k)
 					if !ok {
 						panic("error")
 					}
@@ -372,7 +372,7 @@ func TestForceCover(t *testing.T) {
 				v := rand.Intn(100)
 				if kv, ok := m[v]; ok {
 					kv.Value = v + 1
-					ok = hm.Set(v, v+1)
+					ok = hm.Upsert(v, v+1)
 					if !ok {
 						panic("hash set is error")
 					}
@@ -385,9 +385,12 @@ func TestForceCover(t *testing.T) {
 						cur = cur.Next()
 					}
 				} else {
-					if hm.Set(v, v+1) == true {
+					if hm.Upsert(v, v+1) == true {
 						panic("")
 					}
+					kv := &KeyValue{Key: v, Value: v + 1}
+					kv.Elem = l.PushBack(kv)
+					m[v] = kv
 				}
 			}
 

@@ -15,7 +15,7 @@ func main() {
 		st.Push(i)
 	}
 	log.Println(st.String()) // [0 2 4 6 8]
-	log.Println(st.Size())   // 5
+	log.Println(st.Len())    // 5
 
 	log.Println("Peek Pop Empty Clear")
 	log.Println(st.Peek()) // 8 true

@@ -12,9 +12,9 @@ func main() {
 
 	// Put
 	for _, v := range []int{5, 2, 3, 45, 10} {
-		h.Put(v)
+		h.Push(v)
 	}
-	log.Println(h.Size()) // 5
+	log.Println(h.Len()) // 5
 
 	// Pop
 	var values []int
@@ -24,7 +24,7 @@ func main() {
 	log.Println(values)    // [45 10 5 3 2]
 	log.Println(h.Empty()) // true
 
-	h.Put(1)
+	h.Push(1)
 	log.Println(h.Empty()) // false
 	h.Clear()
 	log.Println(h.Empty()) // true

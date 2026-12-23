@@ -15,10 +15,6 @@ func New[T any]() *ListQueue[T] {
 	}
 }
 
-func (lq *ListQueue[T]) Size() int64 {
-	return lq.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (lq *ListQueue[T]) Len() int {

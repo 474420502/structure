@@ -76,9 +76,6 @@ func (t *Tree[K, V]) newNode() *node[K, V] {
 // Len returns the number of stored keys.
 func (t *Tree[K, V]) Len() int { return t.size }
 
-// Size returns the number of stored keys.
-func (t *Tree[K, V]) Size() int { return t.size }
-
 // Empty reports whether the tree has no entries.
 func (t *Tree[K, V]) Empty() bool { return t.size == 0 }
 
@@ -127,14 +124,8 @@ func (t *Tree[K, V]) Get(key K) (V, bool) {
 	}
 }
 
-// Put inserts key only when it is absent; an existing value is preserved.
-func (t *Tree[K, V]) Put(key K, value V) bool { return t.insert(key, value, false) }
-
 // InsertIfAbsent is the preferred explicit name for insert-only writes.
 func (t *Tree[K, V]) InsertIfAbsent(key K, value V) bool { return t.insert(key, value, false) }
-
-// Set inserts key or overwrites the existing value.
-func (t *Tree[K, V]) Set(key K, value V) bool { return t.insert(key, value, true) }
 
 // Upsert ensures the key exists with value and reports whether an existing
 // value was replaced.
@@ -158,9 +149,6 @@ func (t *Tree[K, V]) Delete(key K) (V, bool) {
 	}
 	return value, removed
 }
-
-// Remove is the historical alias for Delete.
-func (t *Tree[K, V]) Remove(key K) (V, bool) { return t.Delete(key) }
 
 // Traverse visits every entry in ascending key order.
 func (t *Tree[K, V]) Traverse(do func(K, V) bool) {

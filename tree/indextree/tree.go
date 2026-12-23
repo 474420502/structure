@@ -61,14 +61,6 @@ func (tree *Tree[KEY, VALUE]) String() string {
 	return tree.debugString(IsDebugString)
 }
 
-// Size get the size of tree
-func (tree *Tree[KEY, VALUE]) Size() int64 {
-	if root := tree.getRoot(); root != nil {
-		return root.Size
-	}
-	return 0
-}
-
 // Iterator return a new iterator for the tree
 func (tree *Tree[KEY, VALUE]) Iterator() *Iterator[KEY, VALUE] {
 	return newIterator(tree)
@@ -97,7 +89,7 @@ func (tree *Tree[KEY, VALUE]) recycle(node *hNode[KEY, VALUE]) {
 }
 
 // Put put value into tree  by Key . if key exists,not cover the value and return false. else return true
-func (tree *Tree[KEY, VALUE]) Put(key KEY, value VALUE) bool {
+func (tree *Tree[KEY, VALUE]) insertValue(key KEY, value VALUE) bool {
 
 	cur := tree.getRoot()
 	if cur == nil {
@@ -172,83 +164,7 @@ func (tree *Tree[KEY, VALUE]) Put(key KEY, value VALUE) bool {
 
 // InsertIfAbsent inserts a value only when the key does not exist.
 func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	return tree.Put(key, value)
-}
-
-// Set set value by Key. if key exists, cover the value and return true. else return false and put value into tree
-func (tree *Tree[KEY, VALUE]) Set(key KEY, value VALUE) bool {
-
-	cur := tree.getRoot()
-	if cur == nil {
-		var node *hNode[KEY, VALUE]
-		if tree.free != nil {
-			node = tree.free
-			tree.free = node.Parent
-		} else {
-			node = &hNode[KEY, VALUE]{}
-		}
-		node.Key = key
-		node.Value = value
-		node.Size = 1
-		node.Parent = tree.root
-		tree.root.Children[0] = node
-		return true
-	}
-
-	const L = 0
-	const R = 1
-
-	for {
-		c := tree.compare(key, cur.Key)
-		switch {
-		case c < 0:
-
-			if cur.Children[L] != nil {
-				cur = cur.Children[L]
-			} else {
-				var node *hNode[KEY, VALUE]
-				if tree.free != nil {
-					node = tree.free
-					tree.free = node.Parent
-				} else {
-					node = &hNode[KEY, VALUE]{}
-				}
-				node.Parent = cur
-				node.Key = key
-				node.Value = value
-				node.Size = 1
-				cur.Children[L] = node
-				tree.fixPut(cur, L)
-				return false
-			}
-
-		case c > 0:
-
-			if cur.Children[R] != nil {
-				cur = cur.Children[R]
-			} else {
-				var node *hNode[KEY, VALUE]
-				if tree.free != nil {
-					node = tree.free
-					tree.free = node.Parent
-				} else {
-					node = &hNode[KEY, VALUE]{}
-				}
-				node.Parent = cur
-				node.Key = key
-				node.Value = value
-				node.Size = 1
-				cur.Children[R] = node
-				tree.fixPut(cur, R)
-				return false
-			}
-		default:
-			cur.Key = key
-			cur.Value = value
-			return true
-		}
-	}
-
+	return tree.insertValue(key, value)
 }
 
 // Upsert sets the value and reports whether an existing value was replaced.
@@ -257,7 +173,7 @@ func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 		cur.Value = value
 		return true
 	}
-	tree.Put(key, value)
+	tree.InsertIfAbsent(key, value)
 	return false
 }
 
@@ -371,7 +287,7 @@ func (tree *Tree[KEY, VALUE]) Values() []VALUE {
 }
 
 // Remove remove key value and return value that be removed
-func (tree *Tree[KEY, VALUE]) Remove(key KEY) (VALUE, bool) {
+func (tree *Tree[KEY, VALUE]) removeKey(key KEY) (VALUE, bool) {
 	const L = 0
 	const R = 1
 
@@ -451,12 +367,15 @@ func (tree *Tree[KEY, VALUE]) Remove(key KEY) (VALUE, bool) {
 
 // Delete removes a key and reports whether a value was present.
 func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
-	return tree.Remove(key)
+	return tree.removeKey(key)
 }
 
 // Len returns the number of elements.
 func (tree *Tree[KEY, VALUE]) Len() int {
-	return int(tree.Size())
+	if root := tree.getRoot(); root != nil {
+		return int(root.Size)
+	}
+	return 0
 }
 
 // RemoveIndex remove key value by index and return value that be removed
@@ -548,7 +467,7 @@ func (tree *Tree[KEY, VALUE]) RemoveRange(low, high KEY) {
 	if c > 0 {
 		panic("key2 must greater than key1 or equal to")
 	} else if c == 0 {
-		tree.Remove(low)
+		tree.Delete(low)
 		return
 	}
 

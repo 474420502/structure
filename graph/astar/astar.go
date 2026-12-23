@@ -490,7 +490,7 @@ func (graph *Graph) search(multi bool) bool {
 	endTile.IsCount = false
 	endTile.Attr = END
 
-	graph.openHeap.Put(startTile)
+	graph.openHeap.Push(startTile)
 
 	for {
 		if itile, ok := graph.openHeap.Pop(); ok {
@@ -518,7 +518,7 @@ func (graph *Graph) search(multi bool) bool {
 					graph.countWeight.Weight(graph, ntile, tile)
 					ntile.IsCount = true
 					// 处理ntile权值
-					graph.openHeap.Put(ntile)
+					graph.openHeap.Push(ntile)
 				}
 			}
 

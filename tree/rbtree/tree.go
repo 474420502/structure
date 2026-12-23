@@ -47,16 +47,8 @@ func New[KEY any, VALUE any](comp compare.Compare[KEY]) *Tree[KEY, VALUE] {
 	return &Tree[KEY, VALUE]{compare: comp}
 }
 
-func (tree *Tree[KEY, VALUE]) Put(key KEY, value VALUE) bool {
-	return tree.insert(key, value, false)
-}
-
 func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	return tree.Put(key, value)
-}
-
-func (tree *Tree[KEY, VALUE]) Set(key KEY, value VALUE) bool {
-	return tree.insert(key, value, true)
+	return tree.insert(key, value, false)
 }
 
 func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
@@ -75,7 +67,7 @@ func (tree *Tree[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 	return tree.zero, false
 }
 
-func (tree *Tree[KEY, VALUE]) Remove(key KEY) (VALUE, bool) {
+func (tree *Tree[KEY, VALUE]) removeKey(key KEY) (VALUE, bool) {
 	target := tree.getNode(key)
 	if target == nil {
 		return tree.zero, false
@@ -157,17 +149,13 @@ func (tree *Tree[KEY, VALUE]) recycle(node *Node[KEY, VALUE]) {
 }
 
 func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
-	return tree.Remove(key)
+	return tree.removeKey(key)
 }
 
 func (tree *Tree[KEY, VALUE]) Clear() {
 	tree.root = nil
 	tree.size = 0
 	tree.singleRotations = 0
-}
-
-func (tree *Tree[KEY, VALUE]) Size() int64 {
-	return int64(tree.size)
 }
 
 func (tree *Tree[KEY, VALUE]) Len() int {

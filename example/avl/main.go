@@ -12,11 +12,11 @@ func main() {
 	tree := avl.New[int, int](compare.Any[int]) // create a  object
 
 	log.Println("Put Set")
-	tree.Put(0, 0) // put key value into the tree
-	tree.Put(4, 4)
-	tree.Put(1, 1)
-	tree.Put(2, 2)
-	tree.Set(3, 3)
+	tree.InsertIfAbsent(0, 0) // put key value into the tree
+	tree.InsertIfAbsent(4, 4)
+	tree.InsertIfAbsent(1, 1)
+	tree.InsertIfAbsent(2, 2)
+	tree.Upsert(3, 3)
 
 	log.Println("Traverse")
 	tree.Traverse(func(k, v int) bool {
@@ -47,8 +47,8 @@ func main() {
 	}
 
 	log.Println("Remove")
-	log.Println(tree.Remove(2)) // 2, true
-	log.Println(tree.Remove(2)) // <nil>, false
+	log.Println(tree.Delete(2)) // 2, true
+	log.Println(tree.Delete(2)) // <nil>, false
 
 	iter.Next() // the pos of iter is before 0. so need call Next()
 	for iter.Valid() {
@@ -73,7 +73,7 @@ func main() {
 	}
 
 	log.Println(tree.Get(2)) // nil,false
-	tree.Set(0, 1)
+	tree.Upsert(0, 1)
 	log.Println(tree.Get(0)) // 1, true
 
 	tree.Clear() // clear all the data of tree

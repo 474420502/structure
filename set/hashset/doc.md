@@ -12,18 +12,16 @@ import "github.com/474420502/structure/set/hashset"
 - variadic `Add` and `Remove`
 - membership check with `Contains`
 - `Values` export for all items
-- `Empty`, `Clear`, `Size`, `Len`, and `String`
+- `Empty`, `Clear`, `Len`, and `String`
 
 ## API Snapshot
 
 - `New[T comparable]() *HashSet[T]`
 - `Add(items ...T)`
-- `Remove(items ...T)`
 - `Contains(item T) bool`
 - `Values() []T`
 - `Empty() bool`
 - `Clear()`
-- `Size() int`
 - `Len() int`
 - `String() string`
 

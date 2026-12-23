@@ -9,7 +9,7 @@ import (
 func TestIteratorSeekExactAliases(t *testing.T) {
 	set := New[int, int](compare.Any[int])
 	for _, value := range []int{2, 4, 6, 8} {
-		set.Set(value, value)
+		set.Upsert(value, value)
 	}
 
 	iter := set.Iterator()

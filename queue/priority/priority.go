@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 // type Queue[T any] struct {
 // 	root    *qNode[T]

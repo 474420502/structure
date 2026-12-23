@@ -33,7 +33,7 @@ func TestForce(t *testing.T) {
 			panic("")
 		}
 
-		if s1.Size() != uint(s2.Len()) {
+		if s1.Len() != s2.Len() {
 			panic("")
 		}
 
@@ -55,7 +55,7 @@ func TestForce(t *testing.T) {
 	s1.Clear()
 	s2.Init()
 
-	if s1.Size() != uint(s2.Len()) {
+	if s1.Len() != s2.Len() {
 		panic("")
 	}
 

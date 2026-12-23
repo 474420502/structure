@@ -7,7 +7,7 @@ import (
 
 	random "github.com/474420502/random"
 	"github.com/474420502/structure/compare"
-	testutils "github.com/474420502/structure/tree/test_utils"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 type duplicateEntry struct {
@@ -19,10 +19,10 @@ type duplicateEntry struct {
 func TestPut(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, i := range []int{5, 8, 11, 10, 11, 50, 1, 99} {
-		tree.Put(i, i)
+		tree.PutDuplicate(i, i)
 	}
 
-	if int(tree.Size()) != 8 {
+	if int(tree.Len()) != 8 {
 		t.Fatalf("size mismatch: %v", tree.Values())
 	}
 
@@ -37,10 +37,10 @@ func TestPut(t *testing.T) {
 func TestPutDuplicateLifecycle(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, value := range []int{5, 5, 5, 3, 7} {
-		tree.Put(value, value)
+		tree.PutDuplicate(value, value)
 	}
 
-	if int(tree.Size()) != 5 {
+	if int(tree.Len()) != 5 {
 		t.Fatalf("size mismatch: %v", tree.Values())
 	}
 
@@ -60,11 +60,11 @@ func TestPutDuplicateLifecycle(t *testing.T) {
 	}
 
 	for remaining := 2; remaining >= 0; remaining-- {
-		if value, ok := tree.Remove(5); !ok || value != 5 {
+		if value, ok := tree.Delete(5); !ok || value != 5 {
 			t.Fatalf("remove duplicate failed: ok=%v value=%v", ok, value)
 		}
-		if int(tree.Size()) != remaining+2 {
-			t.Fatalf("size after remove mismatch: %d %v", tree.Size(), tree.Values())
+		if int(tree.Len()) != remaining+2 {
+			t.Fatalf("size after remove mismatch: %d %v", tree.Len(), tree.Values())
 		}
 		_, ok := tree.Get(5)
 		if remaining == 0 {
@@ -76,7 +76,7 @@ func TestPutDuplicateLifecycle(t *testing.T) {
 		}
 	}
 
-	if _, ok := tree.Remove(5); ok {
+	if _, ok := tree.Delete(5); ok {
 		t.Fatalf("remove should fail after all duplicates are removed: %v", tree.Values())
 	}
 
@@ -84,14 +84,14 @@ func TestPutDuplicateLifecycle(t *testing.T) {
 
 func TestSetDoesNotDuplicateKey(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
-	if !tree.Set(5, 50) {
-		t.Fatal("first set should insert")
+	if tree.Upsert(5, 50) {
+		t.Fatal("first upsert should insert")
 	}
-	if tree.Set(5, 55) {
+	if !tree.Upsert(5, 55) {
 		t.Fatal("second set should update existing key")
 	}
 
-	if int(tree.Size()) != 1 {
+	if int(tree.Len()) != 1 {
 		t.Fatalf("set should not duplicate key: %v", tree.Values())
 	}
 
@@ -113,16 +113,16 @@ func TestRemoveDuplicateKeyWithDistinctValues(t *testing.T) {
 		{3, "left"},
 		{7, "right"},
 	} {
-		tree.Put(item.key, item.value)
+		tree.PutDuplicate(item.key, item.value)
 	}
 
-	if int(tree.Size()) != 5 {
-		t.Fatalf("unexpected size: %d %v", tree.Size(), tree.Values())
+	if int(tree.Len()) != 5 {
+		t.Fatalf("unexpected size: %d %v", tree.Len(), tree.Values())
 	}
 
 	removed := make(map[string]int)
 	for i := 0; i < 3; i++ {
-		value, ok := tree.Remove(5)
+		value, ok := tree.Delete(5)
 		if !ok {
 			t.Fatalf("expected duplicate key to be removable at step %d: %v", i, tree.Values())
 		}
@@ -138,8 +138,8 @@ func TestRemoveDuplicateKeyWithDistinctValues(t *testing.T) {
 		}
 	}
 
-	if int(tree.Size()) != 2 {
-		t.Fatalf("unexpected size after duplicate removals: %d %v", tree.Size(), tree.Values())
+	if int(tree.Len()) != 2 {
+		t.Fatalf("unexpected size after duplicate removals: %d %v", tree.Len(), tree.Values())
 	}
 	if _, ok := tree.Get(5); ok {
 		t.Fatalf("key should be exhausted after removing all duplicates: %v", tree.Values())
@@ -161,15 +161,15 @@ func TestRemoveDuplicateKeyWithDistinctValues(t *testing.T) {
 func TestSetWithExistingDuplicatesUpdatesSingleNode(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, value := range []int{10, 20, 30} {
-		tree.Put(5, value)
+		tree.PutDuplicate(5, value)
 	}
 
-	if tree.Set(5, 99) {
+	if !tree.Upsert(5, 99) {
 		t.Fatal("set should update an existing duplicate key instead of inserting")
 	}
 
-	if int(tree.Size()) != 3 {
-		t.Fatalf("set should not increase size when duplicates already exist: %d %v", tree.Size(), tree.Values())
+	if int(tree.Len()) != 3 {
+		t.Fatalf("set should not increase size when duplicates already exist: %d %v", tree.Len(), tree.Values())
 	}
 
 	values := tree.Values()
@@ -182,11 +182,11 @@ func TestSetWithExistingDuplicatesUpdatesSingleNode(t *testing.T) {
 	}
 
 	for i := 0; i < 3; i++ {
-		if _, ok := tree.Remove(5); !ok {
+		if _, ok := tree.Delete(5); !ok {
 			t.Fatalf("expected duplicate key to remain removable at step %d: %v", i, tree.Values())
 		}
 	}
-	if _, ok := tree.Remove(5); ok {
+	if _, ok := tree.Delete(5); ok {
 		t.Fatalf("no duplicate key should remain after removing all of them: %v", tree.Values())
 	}
 }
@@ -203,19 +203,19 @@ func TestDuplicateKeyGetSetRemoveStability(t *testing.T) {
 		{5, 300},
 		{6, 600},
 	} {
-		tree.Put(item.key, item.value)
+		tree.PutDuplicate(item.key, item.value)
 	}
 
 	if value, ok := tree.Get(5); !ok || value != 100 {
 		t.Fatalf("get should return the oldest remaining duplicate: ok=%v value=%v all=%v", ok, value, tree.Values())
 	}
 
-	if tree.Set(5, 999) {
+	if !tree.Upsert(5, 999) {
 		t.Fatal("set should update an existing duplicate key")
 	}
 
-	if int(tree.Size()) != 5 {
-		t.Fatalf("set should not change size: %d %v", tree.Size(), tree.Values())
+	if int(tree.Len()) != 5 {
+		t.Fatalf("set should not change size: %d %v", tree.Len(), tree.Values())
 	}
 
 	values := tree.Values()
@@ -231,7 +231,7 @@ func TestDuplicateKeyGetSetRemoveStability(t *testing.T) {
 	}
 
 	for _, expectedValue := range []int{999, 200, 300} {
-		value, ok := tree.Remove(5)
+		value, ok := tree.Delete(5)
 		if !ok || value != expectedValue {
 			t.Fatalf("remove should consume duplicates from the same frontier as get: want=%d got=(%v,%v) all=%v", expectedValue, ok, value, tree.Values())
 		}
@@ -256,18 +256,18 @@ func TestMultisetReferenceForce(t *testing.T) {
 
 			switch rand.Intn(4) {
 			case 0:
-				tree.Put(key, value)
+				tree.PutDuplicate(key, value)
 				reference = append(reference, duplicateEntry{key: key, value: value, id: nextID})
 				nextID++
 			case 1:
-				inserted := tree.Set(key, value)
+				inserted := tree.Upsert(key, value)
 				if idx := firstReferenceIndex(reference, key); idx >= 0 {
-					if inserted {
+					if !inserted {
 						t.Fatalf("set should update existing key: key=%d ref=%v", key, reference)
 					}
 					reference[idx].value = value
 				} else {
-					if !inserted {
+					if inserted {
 						t.Fatalf("set should insert missing key: key=%d ref=%v", key, reference)
 					}
 					reference = append(reference, duplicateEntry{key: key, value: value, id: nextID})
@@ -283,7 +283,7 @@ func TestMultisetReferenceForce(t *testing.T) {
 					t.Fatalf("get should miss: key=%d got=%v ref=%v values=%v", key, gotValue, reference, tree.Values())
 				}
 			case 3:
-				gotValue, gotOK := tree.Remove(key)
+				gotValue, gotOK := tree.Delete(key)
 				if idx := firstReferenceIndex(reference, key); idx >= 0 {
 					wantValue := reference[idx].value
 					reference = append(reference[:idx], reference[idx+1:]...)
@@ -305,8 +305,8 @@ func TestMultisetReferenceForce(t *testing.T) {
 					t.Fatalf("values mismatch at %d: got=%v want=%v ref=%v values=%v", i, actualValues, expectedValues, reference, actualValues)
 				}
 			}
-			if int(tree.Size()) != len(reference) {
-				t.Fatalf("reported size mismatch: got=%d want=%d ref=%v values=%v", tree.Size(), len(reference), reference, actualValues)
+			if int(tree.Len()) != len(reference) {
+				t.Fatalf("reported size mismatch: got=%d want=%d ref=%v values=%v", tree.Len(), len(reference), reference, actualValues)
 			}
 		}
 	}
@@ -315,12 +315,12 @@ func TestMultisetReferenceForce(t *testing.T) {
 func TestPutGet(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
 	log.Println(tree.view())
 
-	for i := 0; i < int(tree.Size()); i++ {
+	for i := 0; i < int(tree.Len()); i++ {
 		if v, b := tree.Get(i); !b || v != i {
 			t.Error("error", b, v)
 			log.Println(b, v)
@@ -329,16 +329,16 @@ func TestPutGet(t *testing.T) {
 
 	tree.Clear()
 	for _, i := range testutils.TestedArray {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
-	if int(tree.Size()) != len(testutils.TestedArray) {
+	if int(tree.Len()) != len(testutils.TestedArray) {
 		t.Error(tree.Values())
 		log.Println(tree.view())
 	}
 
 	vs := tree.Values()
-	if vs[0] != 1 || vs[int(tree.Size())-1] != 99 {
+	if vs[0] != 1 || vs[int(tree.Len())-1] != 99 {
 		t.Error(tree.Values())
 		log.Println(tree.view())
 		log.Println(tree.Values())
@@ -348,20 +348,20 @@ func TestPutGet(t *testing.T) {
 func TestRemove2(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, i := range testutils.TestedBigArray {
-		if !tree.Set(i, i) {
+		if !tree.Upsert(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
-	if int(tree.Size()) != len(testutils.TestedBigArray)-4 {
-		t.Error(int(tree.Size()), tree.Values())
+	if int(tree.Len()) != len(testutils.TestedBigArray)-4 {
+		t.Error(int(tree.Len()), tree.Values())
 	}
 
 	for _, v := range tree.Values() {
-		tree.Remove(v)
+		tree.Delete(v)
 	}
 
-	if int(tree.Size()) != 0 {
+	if int(tree.Len()) != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -369,21 +369,21 @@ func TestRemove2(t *testing.T) {
 func TestRemove1(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, i := range testutils.TestedArray {
-		if !tree.Set(i, i) {
+		if !tree.Upsert(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
-	if int(int(tree.Size())) != len(testutils.TestedArray) {
-		t.Error(int(tree.Size()), tree.Values())
+	if int(int(tree.Len())) != len(testutils.TestedArray) {
+		t.Error(int(tree.Len()), tree.Values())
 	}
 
 	// log.Println(tree.debugString())
 	for _, v := range tree.Values() {
-		tree.Remove(v)
+		tree.Delete(v)
 	}
 
-	if int(tree.Size()) != 0 {
+	if int(tree.Len()) != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -397,11 +397,11 @@ func TestForce(t *testing.T) {
 		var priority []int
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
-			tree.Put(v, v)
+			tree.PutDuplicate(v, v)
 			priority = append(priority, v)
 		}
 
-		if int(tree.Size()) != len(priority) {
+		if int(tree.Len()) != len(priority) {
 			panic("")
 		}
 
@@ -421,7 +421,7 @@ func TestForce(t *testing.T) {
 
 			if _, ok := tree.Get(v); ok {
 
-				rv, ok := tree.Remove(v)
+				rv, ok := tree.Delete(v)
 				if !ok || rv != v {
 					panic("")
 				}
@@ -460,13 +460,13 @@ func BenchmarkPut(b *testing.B) {
 	b.StopTimer()
 	for i := 0; i < 10000; i++ {
 		v := rand.Int()
-		tree.Put(v, v)
+		tree.PutDuplicate(v, v)
 		// tree.check()
 	}
 	b.StartTimer()
 	for i := 0; i < b.N; i++ {
 		v := rand.Int()
-		tree.Put(v, v)
+		tree.PutDuplicate(v, v)
 	}
 	// b.Log(tree.rotateCount)
 }
@@ -478,13 +478,13 @@ func BenchmarkRemove(b *testing.B) {
 	var ri = 0
 
 	for i := 0; i < b.N; i++ {
-		if tree.Size() == 0 {
+		if tree.Len() == 0 {
 			b.StopTimer()
 			removelist = nil
 			ri = 0
 			for i := 0; i < 100; i++ {
 				v := rand.Intn(100)
-				if tree.Put(v, v) {
+				if tree.PutDuplicate(v, v) {
 					removelist = append(removelist, v)
 				}
 
@@ -497,7 +497,7 @@ func BenchmarkRemove(b *testing.B) {
 		}
 
 		v := removelist[ri]
-		tree.Remove(v)
+		tree.Delete(v)
 		ri += 1
 	}
 

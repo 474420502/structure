@@ -60,23 +60,13 @@ func NewEx[KEY, VALUE any](Compare compare.Compare[KEY], differenceHeight int8) 
 	return tree
 }
 
-func (tree *Tree[KEY, VALUE]) Set(key KEY, value VALUE) bool {
-	target, isExists, _ := tree.put(tree.Center, 1, key)
-	target.Key = key
-	target.Value = value
-	if !isExists {
-		tree.size += 1
-	}
-	return !isExists
-}
-
 // Upsert sets the value and reports whether an existing value was replaced.
 func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 	if cur := tree.get(key, tree.getRoot()); cur != nil {
 		cur.Value = value
 		return true
 	}
-	tree.Set(key, value)
+	tree.InsertIfAbsent(key, value)
 	return false
 }
 
@@ -112,10 +102,11 @@ func (tree *Tree[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 }
 
 func (set *Tree[KEY, VALUE]) Empty() bool {
-	return set.Size() == 0
+	return set.Len() == 0
 }
 
-func (tree *Tree[KEY, VALUE]) Remove(key KEY) (VALUE, bool) {
+// Delete removes a key and returns the previous value when present.
+func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
 	target, found, _ := tree.remove(key, tree.Center, 0, 1)
 	if found {
 		tree.size -= 1
@@ -124,18 +115,9 @@ func (tree *Tree[KEY, VALUE]) Remove(key KEY) (VALUE, bool) {
 	return tree.zero, false
 }
 
-// Delete removes a key and returns the previous value when present.
-func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
-	return tree.Remove(key)
-}
-
 func (tree *Tree[KEY, VALUE]) Clear() {
 	tree.Center.Children[1] = nil
 	tree.size = 0
-}
-
-func (tree *Tree[KEY, VALUE]) Size() uint {
-	return tree.size
 }
 
 // Len returns the number of elements.
@@ -221,7 +203,7 @@ func (tree *Tree[KEY, VALUE]) Union(other *Tree[KEY, VALUE]) *Tree[KEY, VALUE] {
 
 func (tree *Tree[KEY, VALUE]) doUnion(other *Tree[KEY, VALUE]) {
 	other.Traverse(func(k KEY, v VALUE) bool {
-		tree.Set(k, v)
+		tree.Upsert(k, v)
 		return true
 	})
 }
@@ -240,7 +222,7 @@ func (tree *Tree[KEY, VALUE]) retainAll(other *Tree[KEY, VALUE]) {
 		return true
 	})
 	for _, k := range keys {
-		tree.Remove(k)
+		tree.Delete(k)
 	}
 }
 
@@ -251,7 +233,7 @@ func (tree *Tree[KEY, VALUE]) Difference(other *Tree[KEY, VALUE]) *Tree[KEY, VAL
 
 func (tree *Tree[KEY, VALUE]) removeAll(other *Tree[KEY, VALUE]) {
 	other.Traverse(func(k KEY, v VALUE) bool {
-		tree.Remove(k)
+		tree.Delete(k)
 		return true
 	})
 }

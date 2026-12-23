@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 // iteratorStackSize is the inline path-stack capacity. It covers any realistic
 // tree; deeper trees spill into the overflow slice.

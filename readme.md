@@ -8,8 +8,6 @@ This repository contains multiple implementations of ordered trees, lists, stack
 
 - Chinese overview: [readme_zh.md](./readme_zh.md)
 - API standard draft: [api_standard.md](./api_standard.md)
-- API migration strategy: [api_migration_strategy.md](./api_migration_strategy.md)
-- API consistency review: [api_consistency_review.md](./api_consistency_review.md)
 - Comparator contract: [compare/doc.md](./compare/doc.md)
 - IndexTree benchmark summary: [tree/indextree/benchmark-comparison.md](./tree/indextree/benchmark-comparison.md)
 - IndexTree benchmark summary in Chinese: [tree/indextree/benchmark-comparison.zh.md](./tree/indextree/benchmark-comparison.zh.md)
@@ -106,7 +104,7 @@ fine-grained control.
 
 | Package | Summary | Docs | Example |
 |---------|---------|------|---------|
-| `map/hashmap` | Basic hash map wrapper with legacy `Put`/`Set` plus standardized `InsertIfAbsent`/`Upsert` helpers | [doc](./map/hashmap/doc.md) | [example](./example/hashmap/main.go) |
+| `map/hashmap` | Basic hash map wrapper with `InsertIfAbsent`/`Upsert`/`Delete` | [doc](./map/hashmap/doc.md) | [example](./example/hashmap/main.go) |
 | `map/linkedhashmap` | Ordered hash map with front/back relocation and standardized semantic write helpers | [doc](./map/linkedhashmap/doc.md) | [example](./example/linkedhashmap/main.go) |
 | `map/orderedmap` | Ordered map built on `tree/indextree` with iterator, index access, and standardized semantic write helpers | [doc](./map/orderedmap/doc.md) | - |
 

@@ -9,20 +9,19 @@ import "github.com/474420502/structure/tree/heap"
 ## Features
 
 - generic `T` values with caller-provided ordering
-- `Put`, `Top`, and `Pop` for priority-queue style access
+- `Push`, `Top`, and `Pop` for priority-queue style access
 - `Clear` to reset length while keeping capacity
 - `Reset` to release backing storage
 
 ## API Snapshot
 
 - `New[T any](comp compare.Compare[T]) *Tree[T]`
-- `Put(v T)`
+- `Push(v T)`
 - `Top() (T, bool)`
 - `Pop() (T, bool)`
 - `Clear()`
 - `Reset()`
 - `Empty() bool`
-- `Size() int`
 - `Len() int`
 
 ## Notes

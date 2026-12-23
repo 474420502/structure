@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 import (
 	"math/rand"
@@ -9,14 +9,14 @@ import (
 
 func TestPrioritySurface(t *testing.T) {
 	q := New[int, string](compare.Any[int])
-	if q.Len() != 0 || q.Size() != 0 {
+	if q.Len() != 0 || q.Len() != 0 {
 		t.Fatal("new priority queue should be empty")
 	}
 
-	q.Put(3, "c1")
-	q.Put(3, "c2")
-	q.Put(1, "a")
-	q.Put(2, "b")
+	q.PutDuplicate(3, "c1")
+	q.PutDuplicate(3, "c2")
+	q.PutDuplicate(1, "a")
+	q.PutDuplicate(2, "b")
 
 	if q.Len() != 4 {
 		t.Fatalf("Len = %d want 4", q.Len())
@@ -109,7 +109,7 @@ func TestPrioritySurface(t *testing.T) {
 func TestPriorityIterators(t *testing.T) {
 	q := New[int, int](compare.Any[int])
 	for i := 1; i <= 8; i++ {
-		q.Put(i, i*10)
+		q.PutDuplicate(i, i*10)
 	}
 
 	iter := q.Iterator()
@@ -220,7 +220,7 @@ func TestPriorityRandomizedAgainstMultiset(t *testing.T) {
 				total--
 			}
 		} else {
-			q.Put(key, random.Intn(10000))
+			q.PutDuplicate(key, random.Intn(10000))
 			counts[key]++
 			total++
 		}

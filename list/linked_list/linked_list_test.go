@@ -81,8 +81,8 @@ func TestPopFront(t *testing.T) {
 			t.Error("PopFront is not ok")
 		}
 
-		if l.Size() != uint(i) {
-			t.Error("l.Size() is error, is", l.Size())
+		if l.Len() != i {
+			t.Error("l.Len() is error, is", l.Len())
 		}
 	}
 }
@@ -104,8 +104,8 @@ func TestPopBack(t *testing.T) {
 			t.Error("PopFront is not ok")
 		}
 
-		if l.Size() != uint(5-i-1) {
-			t.Error("l.Size() is error, is", l.Size())
+		if l.Len() != 5-i-1 {
+			t.Error("l.Len() is error, is", l.Len())
 		}
 	}
 
@@ -353,7 +353,7 @@ func TestForce(t *testing.T) {
 			}
 
 			if rand.Bool() {
-				idx := uint(rand.Intn(int(l.Size())))
+				idx := uint(rand.Intn(int(l.Len())))
 				v := rand.Intn(1000)
 
 				iter := l.Iterator()
@@ -375,7 +375,7 @@ func TestForce(t *testing.T) {
 			}
 		}
 
-		idx := rand.Intn(int(l.Size()))
+		idx := rand.Intn(int(l.Len()))
 		v, ok := l.Index(idx)
 		if !ok {
 			panic("")
@@ -392,7 +392,7 @@ func TestForce(t *testing.T) {
 			return true
 		})
 
-		var lsize = l.Size()
+		var lsize = l.Len()
 		var result1 = make([]int, lsize)
 		var result2 = make([]int, lsize)
 
@@ -561,7 +561,7 @@ func TestIteratorRemove(t *testing.T) {
 		t.Error(l.String())
 	}
 
-	// log.Println(l.String(), l.Size())
+	// log.Println(l.String(), l.Len())
 }
 
 func TestCircularIteratorIteratorRemove(t *testing.T) {
@@ -635,7 +635,7 @@ func TestCircularIteratorIteratorRemove(t *testing.T) {
 		t.Error(l.String())
 	}
 
-	// log.Println(l.String(), l.Size())
+	// log.Println(l.String(), l.Len())
 }
 
 func StringSrcList(l *list.List) string {
@@ -781,7 +781,7 @@ func TestForceMoveBA(t *testing.T) {
 // 	for c := 0; c < ec; c++ {
 // 		l := New[int](compare.Any[int])
 // 		for i := 0; i < cs; i++ {
-// 			ridx := randomdata.Number(0, int(l.Size())+1)
+// 			ridx := randomdata.Number(0, int(l.Len())+1)
 // 			l.Insert(uint(ridx), i)
 // 		}
 // 	}

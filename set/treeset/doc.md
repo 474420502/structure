@@ -10,9 +10,9 @@ import "github.com/474420502/structure/set/treeset"
 
 - generic `KEY` and `VALUE`
 - ordered insertion through `Add`
-- overwrite-or-insert behavior through `Set`
-- standardized semantic aliases for insert, upsert, delete, and size access
-- `Contains`, `Get`, `Remove`
+- overwrite-or-insert behavior through `Upsert`
+- standardized insert, upsert, delete, and size methods
+- `Contains`, `Get`, `Delete`
 - in-order traversal and value export
 - iterator with forward/backward seek operations
 - configurable balancing tolerance through `NewEx`
@@ -24,15 +24,12 @@ import "github.com/474420502/structure/set/treeset"
 - `NewEx[KEY, VALUE any](comp compare.Compare[KEY], differenceHeight int8) *Tree[KEY, VALUE]`
 - `Add(key KEY, value VALUE) bool`
 - `InsertIfAbsent(key KEY, value VALUE) bool`
-- `Set(key KEY, value VALUE) bool`
 - `Upsert(key KEY, value VALUE) bool`
 - `Contains(item KEY) bool`
 - `Get(key KEY) (VALUE, bool)`
-- `Remove(key KEY) (VALUE, bool)`
 - `Delete(key KEY) (VALUE, bool)`
 - `Empty() bool`
 - `Clear()`
-- `Size() uint`
 - `Len() int`
 - `Height() int8`
 - `Traverse(func(KEY, VALUE) bool)`
@@ -48,7 +45,6 @@ The iterator supports `SeekToFirst`, `SeekToLast`, `SeekGE`, `SeekGT`, `SeekLE`,
 
 - The comparator follows the standard repository contract: negative means less-than, positive means greater-than, and zero means equal.
 - `Add` does not overwrite an existing key.
-- `Set` inserts when absent and overwrites when present.
 - `InsertIfAbsent` is the preferred explicit name for insert-only writes.
 - `Upsert` is the preferred explicit name for overwrite-or-create writes and returns whether an existing value was replaced.
 - `Delete` and `Len` provide the preferred cross-package removal and size entry points for new code.

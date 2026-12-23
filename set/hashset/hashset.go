@@ -58,11 +58,6 @@ func (set *HashSet[T]) Clear() {
 	set.hm = make(map[T]struct{})
 }
 
-// Size returns the number of items.
-func (set *HashSet[T]) Size() int {
-	return len(set.hm)
-}
-
 // Len returns the number of items.
 func (set *HashSet[T]) Len() int {
 	return len(set.hm)

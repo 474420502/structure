@@ -104,10 +104,6 @@ func (queue *ArrayQueue[T]) Back() interface{} {
 	return queue.data[idx]
 }
 
-func (queue *ArrayQueue[T]) Size() int64 {
-	return queue.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (queue *ArrayQueue[T]) Len() int {

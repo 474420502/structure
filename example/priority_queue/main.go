@@ -4,11 +4,11 @@ import (
 	"log"
 
 	"github.com/474420502/structure/compare"
-	treequeue "github.com/474420502/structure/queue/priority"
+	priority "github.com/474420502/structure/queue/priority"
 )
 
 func main() {
-	queue := treequeue.New[int, int](compare.Any[int])
+	queue := priority.New[int, int](compare.Any[int])
 
 	for _, v := range []int{5, 1, 9, 1, 4, 7} {
 		queue.InsertIfAbsent(v, v)
@@ -21,9 +21,9 @@ func main() {
 	log.Println(queue.Delete(5))     // 5 true
 	log.Println(queue.Values())      // [1 4 70 9]
 
-	duplicateQueue := treequeue.New[int, int](compare.Any[int])
+	duplicateQueue := priority.New[int, int](compare.Any[int])
 	for _, v := range []int{5, 1, 9, 1, 4, 7} {
-		duplicateQueue.Put(v, v)
+		duplicateQueue.InsertIfAbsent(v, v)
 	}
 	log.Println(duplicateQueue.Values()) // [1 1 4 5 7 9]
 	log.Println(duplicateQueue.Gets(1))  // [1 1]
@@ -36,19 +36,19 @@ func main() {
 	}
 
 	// Top 5 (Top k). Keep Top 5 Size
-	// queue.Remove()
-	// queue.RemoveRangeByIndex(0, (queue.Size()-5)-1) // Remove 0 - 2 [0,2]
+	// queue.Delete()
+	// queue.RemoveRangeByIndex(0, (queue.Len()-5)-1) // Remove 0 - 2 [0,2]
 	// log.Println(queue.String())                     // [1 2 4 4 4]
 
 	// // Top 5 (Top k). Keep data in sliding window. (date, rank ....)
-	// queue.RemoveRangeByIndex(0, (queue.Size()-5)-1)
+	// queue.RemoveRangeByIndex(0, (queue.Len()-5)-1)
 	// log.Println(queue.String()) // [94 94 94 95 97]
 
 	// log.Println(queue.Index(0).Key()) // 94
 
-	// queue = treequeue.New(compare.AnyDesc[int]) //  From big to small
+	// queue = priority.New(compare.AnyDesc[int]) //  From big to small
 	// for i := 0; i < 10; i++ {
-	// 	queue.Put(i, i)
+	// 	queue.InsertIfAbsent(i, i)
 	// }
 	// log.Println(queue.String()) // [9 8 7 6 5 4 3 2 1 0]
 
@@ -59,7 +59,7 @@ func main() {
 
 	// for i := 0; i < 100; i++ {
 	// 	v := r.Intn(100)
-	// 	queue.Put(v, v)
+	// 	queue.InsertIfAbsent(v, v)
 	// }
 
 	// // Extract 70 - 30.[70, 30] all values

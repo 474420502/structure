@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 // var errOutOfIndex = "out of index"
 // var errLowerGtHigh = "low is behind high"

@@ -22,7 +22,7 @@ func TestCasePushRemove(t *testing.T) {
 			carray = append(carray, v)
 			l.Push(v)
 
-			if len(carray) != int(l.Size()) {
+			if len(carray) != int(l.Len()) {
 				log.Println(carray, l.String())
 			}
 		}
@@ -31,7 +31,7 @@ func TestCasePushRemove(t *testing.T) {
 		var idx = 0
 		for ; iter.Vaild(); iter.Next() {
 			if iter.Value() != carray[idx] {
-				log.Println(idx, carray, len(carray), l.String(), l.Size())
+				log.Println(idx, carray, len(carray), l.String(), l.Len())
 				log.Panic("存在错误", iter.Value(), carray[idx])
 			}
 			idx++
@@ -244,7 +244,7 @@ func TestIteratorGCompare(t *testing.T) {
 			var e1 *Iterator[int]
 			var e2 *list.Element
 
-			size := al.Size()
+			size := al.Len()
 			if r.Bool() {
 				e1 = al.Iterator()
 				e1.ToHead()
@@ -336,15 +336,15 @@ func TestIteratorGCompare(t *testing.T) {
 		}
 
 		iter := al.Iterator()
-		for i := uint(0); i < al.Size(); i++ {
+		for i := uint(0); int(i) < al.Len(); i++ {
 			iter.Next()
 		}
 
-		for i := uint(0); i < al.Size(); i++ {
+		for i := uint(0); int(i) < al.Len(); i++ {
 			iter.Prev()
 		}
 
-		if s := StringIerator[int](iter, int(al.Size())); s != StringSrcList(l) {
+		if s := StringIerator[int](iter, int(al.Len())); s != StringSrcList(l) {
 			t.Error(s, StringSrcList(l))
 		}
 
@@ -375,7 +375,7 @@ func TestCIteratorGCompare(t *testing.T) {
 			var e1 *CircularIterator[int]
 			var e2 *list.Element
 
-			size := al.Size()
+			size := al.Len()
 			if r.Bool() {
 				e1 = al.CircularIterator()
 				e1.ToHead()
@@ -467,15 +467,15 @@ func TestCIteratorGCompare(t *testing.T) {
 		}
 
 		iter := al.CircularIterator()
-		for i := uint(0); i < al.Size(); i++ {
+		for i := uint(0); int(i) < al.Len(); i++ {
 			iter.Next()
 		}
 
-		for i := uint(0); i < al.Size(); i++ {
+		for i := uint(0); int(i) < al.Len(); i++ {
 			iter.Prev()
 		}
 
-		if s := StringIerator[int](iter, int(al.Size())); s != StringSrcList(l) {
+		if s := StringIerator[int](iter, int(al.Len())); s != StringSrcList(l) {
 			t.Error(s, StringSrcList(l))
 		}
 

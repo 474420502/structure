@@ -12,19 +12,19 @@ func TestTreeNew(t *testing.T) {
 	if tree == nil {
 		t.Error("New should return non-nil tree")
 	}
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error("new tree should have size 0")
 	}
 }
 
 func TestTreeSize(t *testing.T) {
 	tree := New(compare.Any[int])
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error("empty tree should have size 0")
 	}
 
-	tree.Put(1, 100)
-	if tree.Size() != 1 {
+	tree.InsertIfAbsent(1, 100)
+	if tree.Len() != 1 {
 		t.Error("tree with one node should have size 1")
 	}
 }
@@ -32,18 +32,18 @@ func TestTreeSize(t *testing.T) {
 func TestTreeClear(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 	tree.Clear()
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error("tree should have size 0 after Clear")
 	}
 }
 
 func TestTreeGet(t *testing.T) {
 	tree := New(compare.Any[int])
-	tree.Put(1, 100)
-	tree.Put(3, 300)
+	tree.InsertIfAbsent(1, 100)
+	tree.InsertIfAbsent(3, 300)
 
 	if _, ok := tree.Get(2); ok {
 		t.Error("Get non-existent key should return false")
@@ -55,10 +55,10 @@ func TestTreeGet(t *testing.T) {
 
 func TestTreePutDuplicate(t *testing.T) {
 	tree := New(compare.Any[int])
-	if !tree.Put(1, 100) {
+	if !tree.InsertIfAbsent(1, 100) {
 		t.Error("Put new key should return true")
 	}
-	if tree.Put(1, 200) {
+	if tree.InsertIfAbsent(1, 200) {
 		t.Error("Put duplicate key should return false")
 	}
 	if v, _ := tree.Get(1); v != 100 {
@@ -68,11 +68,11 @@ func TestTreePutDuplicate(t *testing.T) {
 
 func TestTreeSetDuplicate(t *testing.T) {
 	tree := New(compare.Any[int])
-	if !tree.Set(1, 100) {
-		t.Error("Set new key should return false")
+	if tree.Upsert(1, 100) {
+		t.Error("Upsert new key should return false")
 	}
-	if !tree.Set(1, 200) {
-		t.Error("Set duplicate key should return true")
+	if !tree.Upsert(1, 200) {
+		t.Error("Upsert existing key should return true")
 	}
 	if v, _ := tree.Get(1); v != 200 {
 		t.Error("value should be overwritten by Set")
@@ -81,15 +81,15 @@ func TestTreeSetDuplicate(t *testing.T) {
 
 func TestTreeRemove(t *testing.T) {
 	tree := New(compare.Any[int])
-	tree.Put(1, 100)
+	tree.InsertIfAbsent(1, 100)
 
-	if _, ok := tree.Remove(2); ok {
+	if _, ok := tree.Delete(2); ok {
 		t.Error("Remove non-existent should return ok=false")
 	}
-	if value, ok := tree.Remove(1); !ok || value != 100 {
+	if value, ok := tree.Delete(1); !ok || value != 100 {
 		t.Error("Remove should return correct value")
 	}
-	if tree.Size() != 0 {
+	if tree.Len() != 0 {
 		t.Error("size should be 0 after removing last node")
 	}
 }
@@ -97,7 +97,7 @@ func TestTreeRemove(t *testing.T) {
 func TestTreeTraverse(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	var keys []int
@@ -120,7 +120,7 @@ func TestTreeTraverse(t *testing.T) {
 func TestTreeTraverseEarlyExit(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	count := 0
@@ -140,7 +140,7 @@ func TestTreeTraverseEarlyExit(t *testing.T) {
 func TestTreeValues(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	values := tree.Values()
@@ -158,7 +158,7 @@ func TestTreeValues(t *testing.T) {
 func TestTreeIndex(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	for i := 0; i < 100; i++ {
@@ -172,7 +172,7 @@ func TestTreeIndex(t *testing.T) {
 func TestTreeIndexOf(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	for i := 0; i < 100; i++ {
@@ -188,7 +188,7 @@ func TestTreeConsistency(t *testing.T) {
 	var keys []int
 	for i := 0; i < 100; i++ {
 		k := i * 2
-		if tree.Put(k, k) {
+		if tree.InsertIfAbsent(k, k) {
 			keys = append(keys, k)
 		}
 	}
@@ -210,18 +210,18 @@ func TestTreeConsistency(t *testing.T) {
 func TestTreeSplit(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	splitKey := 55
 	rightTree := tree.Split(splitKey)
 
-	if tree.Size() != 55 {
-		t.Errorf("left tree should have 55 elements, got %d", tree.Size())
+	if tree.Len() != 55 {
+		t.Errorf("left tree should have 55 elements, got %d", tree.Len())
 	}
 
-	if rightTree.Size() != 45 {
-		t.Errorf("right tree should have 45 elements, got %d", rightTree.Size())
+	if rightTree.Len() != 45 {
+		t.Errorf("right tree should have 45 elements, got %d", rightTree.Len())
 	}
 
 	for i := 0; i < 55; i++ {
@@ -240,18 +240,18 @@ func TestTreeSplit(t *testing.T) {
 func TestTreeSplitContain(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	splitKey := 55
 	rightTree := tree.SplitContain(splitKey)
 
-	if tree.Size() != 56 {
-		t.Errorf("left tree should have 56 elements, got %d", tree.Size())
+	if tree.Len() != 56 {
+		t.Errorf("left tree should have 56 elements, got %d", tree.Len())
 	}
 
-	if rightTree.Size() != 44 {
-		t.Errorf("right tree should have 44 elements, got %d", rightTree.Size())
+	if rightTree.Len() != 44 {
+		t.Errorf("right tree should have 44 elements, got %d", rightTree.Len())
 	}
 
 	for i := 0; i <= 55; i++ {
@@ -274,13 +274,13 @@ func TestTreeSplitContain(t *testing.T) {
 func TestTreeTrim(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.Trim(25, 75)
 
-	if tree.Size() != 51 {
-		t.Errorf("Trim(25, 75) should keep 51 elements, got %d", tree.Size())
+	if tree.Len() != 51 {
+		t.Errorf("Trim(25, 75) should keep 51 elements, got %d", tree.Len())
 	}
 
 	for i := 0; i < 25; i++ {
@@ -305,13 +305,13 @@ func TestTreeTrim(t *testing.T) {
 func TestTreeRemoveRange(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.RemoveRange(25, 75)
 
-	if tree.Size() != 49 {
-		t.Errorf("RemoveRange(25, 75) should leave 49 elements, got %d", tree.Size())
+	if tree.Len() != 49 {
+		t.Errorf("RemoveRange(25, 75) should leave 49 elements, got %d", tree.Len())
 	}
 
 	for i := 0; i < 25; i++ {
@@ -336,17 +336,17 @@ func TestTreeRemoveRange(t *testing.T) {
 func TestTreeCheckAfterOperations(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 500; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 		tree.check()
 	}
 
 	for i := 0; i < 200; i++ {
-		tree.Remove(i)
+		tree.Delete(i)
 		tree.check()
 	}
 
 	for i := 0; i < 200; i++ {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 		tree.check()
 	}
 }
@@ -354,7 +354,7 @@ func TestTreeCheckAfterOperations(t *testing.T) {
 func TestTreeIteratorConsistency(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	var iterValues []int

@@ -16,7 +16,6 @@ import "github.com/474420502/structure/queue/list"
 ## API Snapshot
 
 - `New[T any]() *ListQueue[T]`
-- `Size() int64`
 - `Len() int`
 - `Front() *Element[T]`
 - `Back() *Element[T]`

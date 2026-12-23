@@ -28,7 +28,7 @@ func TestAdd(t *testing.T) {
 		set.Add(i)
 	}
 
-	if set.Size() != 10 {
+	if set.Len() != 10 {
 		t.Error("size is not equals to 10")
 	}
 }
@@ -44,7 +44,7 @@ func TestRemove(t *testing.T) {
 		set.Remove(i)
 	}
 
-	if set.Size() != 1 {
+	if set.Len() != 1 {
 		t.Error("size is not equals to 0")
 	}
 

@@ -12,7 +12,7 @@ import (
 
 	"github.com/474420502/random"
 	"github.com/474420502/structure/compare"
-	testutils "github.com/474420502/structure/tree/test_utils"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 func TestIteratorIndexForce(t *testing.T) {
@@ -24,7 +24,7 @@ func TestIteratorIndexForce(t *testing.T) {
 		var plist []int
 		for i := 0; i < 200; i += rand.Intn(8) + 2 {
 			v := []byte(strconv.Itoa(i))
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 			plist = append(plist, i)
 		}
 		plen := len(plist)
@@ -71,7 +71,7 @@ func TestSeekRand(t *testing.T) {
 		var plist []int
 		for i := 0; i < 200; i += rand.Intn(4) + 1 {
 			v := []byte(strconv.Itoa(i))
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 			plist = append(plist, i)
 		}
 
@@ -135,7 +135,7 @@ func TestSeekByIndexForce(t *testing.T) {
 		var plist []int
 		for i := 0; i < 200; i += rand.Intn(8) + 4 {
 			v := []byte(strconv.Itoa(i))
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 			plist = append(plist, i)
 		}
 
@@ -153,7 +153,7 @@ func TestSeekByIndexForce(t *testing.T) {
 			}
 
 			citer := iter.Clone()
-			for x := idx + 1; x < tree.Size(); x++ {
+			for x := idx + 1; x < int64(tree.Len()); x++ {
 				iter.Next()
 				if tree.compare([]byte(strconv.Itoa(plist[x])), iter.Key()) != 0 {
 					log.Panicln(x, strconv.Itoa(plist[x]), iter.Key())
@@ -176,7 +176,7 @@ func TestSeek(t *testing.T) {
 
 	tree := New[[]byte, []byte](compare.ArrayAny[[]byte])
 	for _, v := range testutils.TestedBytesWords {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 		// log.Println(tree.debugString(true))
 	}
 
@@ -199,7 +199,7 @@ func TestSeek(t *testing.T) {
 
 	tree.Clear()
 	for _, v := range testutils.TestedBytes {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 		// log.Println(tree.debugString(true))
 	}
 
@@ -255,7 +255,7 @@ func TestSeek(t *testing.T) {
 func TestSeekRange(t *testing.T) {
 	tree := New[[]byte, []byte](compare.ArrayAny[[]byte])
 	for _, v := range testutils.TestedBytesSimlpe {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
 	//	│       ┌── c6
@@ -288,7 +288,7 @@ func TestSeekRange(t *testing.T) {
 func TestSeekDirect(t *testing.T) {
 	tree := New[[]byte, []byte](compare.ArrayAny[[]byte])
 	for _, v := range testutils.TestedBytesSimlpe {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
 	//	│       ┌── c6
@@ -344,7 +344,7 @@ func TestSeekDirect(t *testing.T) {
 func TestFirstLast(t *testing.T) {
 	tree := New[[]byte, []byte](compare.ArrayAny[[]byte])
 	for _, v := range testutils.TestedBytes {
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 		// log.Println(string(tree.root.Direct[0].Key), string(tree.root.Direct[1].Key))
 	}
 
@@ -370,7 +370,7 @@ func TestIteratorSeekForForce(t *testing.T) {
 		var plist [][]byte
 		for i := 0; i < 200; i++ {
 			v := []byte(strconv.Itoa(r.Intn(200)))
-			if tree.Put(v, v) {
+			if tree.InsertIfAbsent(v, v) {
 				plist = append(plist, v)
 			}
 		}
@@ -403,7 +403,7 @@ func TestIteratorSeekForForce(t *testing.T) {
 			nkey := plist[idx+1]
 			pkey := plist[idx-1]
 
-			tree.Remove(skey)
+			tree.Delete(skey)
 
 			iter := tree.Iterator()
 			iter.SeekLE(skey)
@@ -416,7 +416,7 @@ func TestIteratorSeekForForce(t *testing.T) {
 				panic("")
 			}
 
-			tree.Put(skey, skey)
+			tree.InsertIfAbsent(skey, skey)
 		}
 
 	}

@@ -39,10 +39,10 @@ func TestMonotoneHeightReasonableness(t *testing.T) {
 	indexTree := indextree.New[int](compare.Any[int])
 
 	for i := 0; i < n; i++ {
-		avlTree.Put(i, i)
-		avlsTree.Put(i, i)
-		rbTree.Put(i, i)
-		indexTree.Put(i, i)
+		avlTree.InsertIfAbsent(i, i)
+		avlsTree.InsertIfAbsent(i, i)
+		rbTree.InsertIfAbsent(i, i)
+		indexTree.InsertIfAbsent(i, i)
 	}
 
 	if h := int(avlTree.Height()); h <= 0 || h > maxHeight {
@@ -135,7 +135,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		avlTree := avl.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "avl",
-			set:    func(k, v int) { avlTree.Set(k, v) },
+			set:    func(k, v int) { avlTree.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := avlTree.Delete(k); return ok },
 			length: avlTree.Len,
 			keys: func() []int {
@@ -148,7 +148,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		avlsTree := avls.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "avls",
-			set:    func(k, v int) { avlsTree.Set(k, v) },
+			set:    func(k, v int) { avlsTree.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := avlsTree.Delete(k); return ok },
 			length: avlsTree.Len,
 			keys: func() []int {
@@ -161,7 +161,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		set := treeset.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "treeset",
-			set:    func(k, v int) { set.Set(k, v) },
+			set:    func(k, v int) { set.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := set.Delete(k); return ok },
 			length: set.Len,
 			keys: func() []int {
@@ -174,7 +174,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		indexTree := indextree.New[int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "indextree",
-			set:    func(k, v int) { indexTree.Set(k, v) },
+			set:    func(k, v int) { indexTree.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := indexTree.Delete(k); return ok },
 			length: indexTree.Len,
 			keys: func() []int {
@@ -187,7 +187,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		rbTree := rbtree.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "rbtree",
-			set:    func(k, v int) { rbTree.Set(k, v) },
+			set:    func(k, v int) { rbTree.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := rbTree.Delete(k); return ok },
 			length: rbTree.Len,
 			keys: func() []int {
@@ -200,7 +200,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		skip := skiplist.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "skiplist",
-			set:    func(k, v int) { skip.Set(k, v) },
+			set:    func(k, v int) { skip.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := skip.Delete(k); return ok },
 			length: skip.Len,
 			keys: func() []int {
@@ -213,7 +213,7 @@ func TestRandomWorkloadReasonableness(t *testing.T) {
 		treeList := treelist.New[int, int](compare.Any[int])
 		runIntMapWorkload(t, intMapOps{
 			name:   "treelist",
-			set:    func(k, v int) { treeList.Set(k, v) },
+			set:    func(k, v int) { treeList.Upsert(k, v) },
 			del:    func(k int) bool { _, ok := treeList.Delete(k); return ok },
 			length: treeList.Len,
 			keys: func() []int {
@@ -231,7 +231,7 @@ func TestDuplicateKeyReasonableness(t *testing.T) {
 	t.Run("avls", func(t *testing.T) {
 		tree := avls.New[int, int](compare.Any[int])
 		for i := 0; i < 5; i++ {
-			tree.Put(7, i)
+			tree.PutDuplicate(7, i)
 		}
 		if tree.Len() != 5 {
 			t.Fatalf("avls Len = %d want 5", tree.Len())
@@ -254,7 +254,7 @@ func TestDuplicateKeyReasonableness(t *testing.T) {
 	t.Run("priority", func(t *testing.T) {
 		queue := priority.New[int, int](compare.Any[int])
 		for i := 0; i < 5; i++ {
-			queue.Put(7, i)
+			queue.PutDuplicate(7, i)
 		}
 		if queue.Len() != 5 {
 			t.Fatalf("priority Len = %d want 5", queue.Len())

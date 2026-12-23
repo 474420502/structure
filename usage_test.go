@@ -7,7 +7,7 @@ import (
 
 	"github.com/474420502/structure/compare"
 	"github.com/474420502/structure/map/orderedmap"
-	treequeue "github.com/474420502/structure/queue/priority"
+	"github.com/474420502/structure/queue/priority"
 	"github.com/474420502/structure/tree/avl"
 	"github.com/474420502/structure/tree/avls"
 	"github.com/474420502/structure/tree/btree"
@@ -18,7 +18,7 @@ import (
 )
 
 type stringMap interface {
-	Put(int, string) bool
+	InsertIfAbsent(int, string) bool
 	Get(int) (string, bool)
 }
 
@@ -37,7 +37,7 @@ func TestFacade(t *testing.T) {
 		"OrderedMap": Of(compare.Any[int]).OrderedMap[string](),
 	}
 	for name, m := range cases {
-		if !m.Put(1, "ok") {
+		if !m.InsertIfAbsent(1, "ok") {
 			t.Fatalf("%s: Put should insert", name)
 		}
 		if v, ok := m.Get(1); !ok || v != "ok" {
@@ -62,11 +62,11 @@ func TestPackageOf(t *testing.T) {
 		"skiplist":   skiplist.Of(compare.Any[int]).New[string](),
 		"treelist":   treelist.Of(compare.Any[int]).New[string](),
 		"indextree":  indextree.Of(compare.Any[int]).New[string](),
-		"priority":   treequeue.Of(compare.Any[int]).New[string](),
+		"priority":   priority.Of(compare.Any[int]).New[string](),
 		"orderedmap": orderedmap.Of(compare.Any[int]).New[string](),
 	}
 	for name, m := range cases {
-		if !m.Put(1, "ok") {
+		if !m.InsertIfAbsent(1, "ok") {
 			t.Fatalf("%s: Put should insert", name)
 		}
 		if v, ok := m.Get(1); !ok || v != "ok" {
@@ -104,11 +104,11 @@ func TestAllIteration(t *testing.T) {
 		// All containers embedded here expose Put either directly or through
 		// their set-shaped API; use the map-shaped ones for insertion.
 		m := o.(interface {
-			Put(int, string) bool
+			InsertIfAbsent(int, string) bool
 		})
-		m.Put(2, "b")
-		m.Put(1, "a")
-		m.Put(3, "c")
+		m.InsertIfAbsent(2, "b")
+		m.InsertIfAbsent(1, "a")
+		m.InsertIfAbsent(3, "c")
 		if got := collectKeys(o.All()); !slices.Equal(got, []int{1, 2, 3}) {
 			t.Fatalf("%s: All = %v, want [1 2 3]", name, got)
 		}

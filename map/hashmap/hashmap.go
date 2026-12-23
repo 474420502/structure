@@ -25,23 +25,13 @@ func NewWithCap[K comparable, V any](cap int) *HashMap[K, V] {
 	return &HashMap[K, V]{hm: make(map[K]V, cap)}
 }
 
-// Put inserts element into the map With Not Cover. if key exists return false. else return true
-func (hm *HashMap[K, V]) Put(key K, value V) bool {
+// InsertIfAbsent inserts a value only when the key does not exist.
+func (hm *HashMap[K, V]) InsertIfAbsent(key K, value V) bool {
 	if _, ok := hm.hm[key]; !ok {
 		hm.hm[key] = value
 		return true
 	}
 	return false
-}
-
-// InsertIfAbsent inserts a value only when the key does not exist.
-func (hm *HashMap[K, V]) InsertIfAbsent(key K, value V) bool {
-	return hm.Put(key, value)
-}
-
-// Set inserts element into the map With Set.
-func (hm *HashMap[K, V]) Set(key K, value V) {
-	hm.hm[key] = value
 }
 
 // Upsert sets the value and reports whether an existing value was replaced.
@@ -57,11 +47,6 @@ func (hm *HashMap[K, V]) Get(key K) (value V, isfound bool) {
 	return
 }
 
-// Remove remove the element by key
-func (hm *HashMap[K, V]) Remove(key K) {
-	delete(hm.hm, key)
-}
-
 // Delete removes a key and returns the previous value when present.
 func (hm *HashMap[K, V]) Delete(key K) (value V, ok bool) {
 	value, ok = hm.hm[key]
@@ -74,11 +59,6 @@ func (hm *HashMap[K, V]) Delete(key K) (value V, ok bool) {
 // Empty if the hashmap is empty, return true
 func (hm *HashMap[K, V]) Empty() bool {
 	return len(hm.hm) == 0
-}
-
-// Size return the size of hashmap
-func (hm *HashMap[K, V]) Size() int {
-	return len(hm.hm)
 }
 
 // Len returns the number of elements.

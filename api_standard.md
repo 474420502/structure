@@ -1,85 +1,97 @@
-# API Standard Draft
+# API Standard
 
-This document defines the preferred semantic contract for collection APIs in this repository.
+This is the collection contract for the repository. The legacy `Put`, `Set`,
+`Remove`, and `Size` methods from earlier drafts have been removed; the names
+below are the only key/value write and size methods.
 
-It does not remove existing methods. It establishes the preferred names for future code and for non-breaking compatibility wrappers.
+## Key/value containers
 
-## Preferred Core Methods
+Every ordered map, hash map, ordered map, and key/value set exposes:
 
-### `InsertIfAbsent(key, value) bool`
+- `Get(key) (value, ok)`
+- `InsertIfAbsent(key, value) bool` — inserts only when the key is absent;
+  returns `true` when inserted and `false` otherwise; an existing value is
+  left unchanged.
+- `Upsert(key, value) bool` — inserts or replaces so the key exists; returns
+  `true` when an existing entry was replaced and `false` when a new entry was
+  inserted.
+- `Delete(key) (value, ok)` — removes the key when present and reports the
+  previous value.
+- `Len() int`
+- `Clear()`
+- `All() iter.Seq2[K, V]`
 
-- Inserts only when the key is not present.
-- Returns `true` when a new entry was inserted.
-- Returns `false` when the key already existed and the collection was left unchanged.
+Duplicate-aware containers add `PutDuplicate`:
 
-### `Upsert(key, value) bool`
+- `tree/avls.Tree.PutDuplicate(key, value) bool`
+- `queue/priority.Tree.PutDuplicate(key, value) bool`
+- `tree/skiplist.SkipList.PutDuplicate(key, value, callback) bool`
+- `tree/treelist.Tree.PutDuplicate(key, value, callback) bool`
 
-- Ensures the key exists with the provided value.
-- Returns `true` when an existing entry was replaced or updated.
-- Returns `false` when a new entry was inserted.
+## Sets, lists, stacks, queues and heap
 
-### `Delete(key) (value, ok)`
+- `set/hashset`: `Add(items ...T)`, `Remove(items ...T)`, `Contains`, `Len`,
+  `All`.
+- `set/treeset`: key/value ordered set. It uses the key/value contract above
+  and adds `Add`, `Contains`, and set operations (`Union`, `Intersection`,
+  `Difference`).
+- Lists: `Push`, `PushFront`, `PushBack`, `PopFront`, `PopBack`, `Len`,
+  `All`, and iterators.
+- Stacks: `Push`, `Pop`, `Top`/`Peek`, `Len`, `All`.
+- Queues: `PushBack`, `PushFront`, `PopFront`, `PopBack`, `Len`, `All`.
+- `tree/heap`: `Push`, `Pop`, `Top`, `Len`, `All`.
 
-- Removes the key if present.
-- Returns the removed value and `true` on success.
-- Returns the zero or `nil` value and `false` when the key is absent.
+## Iteration
 
-### `Len() int`
+Every container implements `All()` returning `iter.Seq` or `iter.Seq2`
+(Go 1.23 range-over-func). Stopping the range stops the underlying traversal.
 
-- Returns the number of elements as `int`.
-- This is the preferred cross-package size accessor for new code.
-- Existing `Size()` methods remain supported for compatibility.
+- ordered containers: ascending key order
+- hash containers: unspecified order
+- lists and queues: front to back
+- stacks: top to bottom
+- heap: internal order
 
-### Ordered iterator `Seek*Exact(key) bool`
+## Construction
 
-- Applies to ordered iterators that position to boundary matches such as `SeekGE`, `SeekGT`, `SeekLE`, and `SeekLT`.
-- Performs the same positioning as the legacy `Seek*` call.
-- Returns `true` when the queried key existed exactly.
-- Returns `false` when the iterator was positioned to the nearest valid neighbor or became invalid.
+- `New[K, V](cmp)` names both type arguments explicitly.
+- `Of(cmp).New[V]()` binds the comparator (fixing `K`) and chooses `V` with a
+  method type argument (Go 1.27 generic methods).
+- `structure.Of(cmp).RBTree[V]()` is the repository facade.
 
-Preferred names:
+Hash containers take no comparator and use `New[K, V]()`. Single-type
+containers infer their type argument directly.
 
-- `SeekGEExact`
-- `SeekGTExact`
-- `SeekLEExact`
-- `SeekLTExact`
+## Comparator contract
 
-## Comparator Contract
-
-Ordered containers share one comparator contract defined by `compare.Compare[KEY]`:
+Ordered containers share one comparator contract defined by
+`compare.Compare[KEY]`:
 
 - negative: `k1 < k2`
 - positive: `k1 > k2`
 - zero: `k1 == k2`
 
-`compare.Any` and `compare.ArrayAny` are the preferred helpers. The legacy `AnyEx` / `ArrayAnyEx` names remain as deprecated aliases. See [compare/doc.md](./compare/doc.md).
+`compare.Any` and `compare.ArrayAny` are the preferred helpers. The legacy
+`AnyEx` / `ArrayAnyEx` names remain as deprecated aliases. See
+[compare/doc.md](./compare/doc.md).
 
-## Legacy Method Guidance
+## Ordered iterators
 
-Legacy names stay supported, but their semantics vary by package and should not be used as the repository-wide contract.
+Ordered iterators provide `SeekToFirst`, `SeekToLast`, `SeekGE`, `SeekGT`,
+`SeekLE`, `SeekLT`, `Next`, `Prev`, `Clone`, `Key`, `Value`, and
+`Valid` (plus index helpers where the structure supports them).
 
-- `Put`: historical alias in several packages. Often means insert-if-absent, but not always.
-- `Set`: historical alias with especially inconsistent meaning across packages.
-- `Remove`: historical alias with inconsistent return signatures.
-- `Size`: historical alias with inconsistent integer types.
-- `SeekGE` / `SeekGT` / `SeekLE` / `SeekLT`: historical iterator entry points with inconsistent return signatures.
+Where a package's `Seek*` does not report exact-match status, it exposes
+`SeekGEExact`, `SeekGTExact`, `SeekLEExact`, and `SeekLTExact` with the same
+positioning plus an exact-match boolean.
 
-## Migration Rule
-
-For non-breaking convergence:
-
-1. Keep legacy methods unchanged.
-2. Add preferred semantic wrappers with the contracts above.
-3. Update examples and docs to prefer the standardized names.
-
-## Applied Scope
-
-The standard now applies to the container packages listed below:
+## Applied scope
 
 - maps: `map/hashmap`, `map/linkedhashmap`, `map/orderedmap`
-- ordered trees: `tree/avl`, `tree/avls`, `tree/indextree`, `tree/rbtree`, `tree/skiplist`, `tree/treelist`
-- sets: `set/treeset`
-- queues: `queue/priority`
-- size accessor `Len` additionally on: `tree/heap`, `set/hashset`, `queue/linkedarray`, `queue/list`, `list/array_list`, `list/linked_list`, `stack/array`, `stack/list`, `stack/listarray`
-
-`Vaild` is retained only as a deprecated compatibility alias for `Valid`.
+- ordered containers: `tree/avl`, `tree/avls`, `tree/btree`, `tree/indextree`,
+  `tree/rbtree`, `tree/skiplist`, `tree/treelist`
+- sets: `set/hashset`, `set/treeset`
+- queues: `queue/priority`, `queue/linkedarray`, `queue/list`
+- sequences: `list/array_list`, `list/linked_list`, `stack/array`,
+  `stack/list`, `stack/listarray`
+- `tree/heap`

@@ -8,8 +8,6 @@
 
 - 英文总览: [readme.md](./readme.md)
 - API 标准草案: [api_standard.md](./api_standard.md)
-- API 迁移策略: [api_migration_strategy.md](./api_migration_strategy.md)
-- API 一致性审查: [api_consistency_review.md](./api_consistency_review.md)
 - 比较器契约: [compare/doc.md](./compare/doc.md)
 - IndexTree 基准对比: [tree/indextree/benchmark-comparison.md](./tree/indextree/benchmark-comparison.md)
 - IndexTree 基准对比中文: [tree/indextree/benchmark-comparison.zh.md](./tree/indextree/benchmark-comparison.zh.md)
@@ -97,7 +95,7 @@ for k := range tree.All() {
 
 | 包 | 说明 | 文档 | 示例 |
 |----|------|------|------|
-| `map/hashmap` | 基础哈希表封装，提供 `Put`、`Set`、`Get`，以及标准化 `InsertIfAbsent`、`Upsert`、`Delete`、`Len` | [doc](./map/hashmap/doc.md) | [example](./example/hashmap/main.go) |
+| `map/hashmap` | 基础哈希表封装，提供 `Get`、`InsertIfAbsent`、`Upsert`、`Delete`、`Len` | [doc](./map/hashmap/doc.md) | [example](./example/hashmap/main.go) |
 | `map/linkedhashmap` | 保留插入顺序的哈希表，支持头尾移动与覆盖更新 | [doc](./map/linkedhashmap/doc.md) | [example](./example/linkedhashmap/main.go) |
 | `map/orderedmap` | 基于 `tree/indextree` 的有序映射，支持迭代器、按索引访问和标准化写入 | [doc](./map/orderedmap/doc.md) | - |
 

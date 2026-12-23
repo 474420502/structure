@@ -7,18 +7,18 @@ import (
 
 	random "github.com/474420502/random"
 	"github.com/474420502/structure/compare"
-	testutils "github.com/474420502/structure/tree/test_utils"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 func TestPutGet(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
 	log.Println(tree.view())
 
-	for i := 0; i < int(tree.Size()); i++ {
+	for i := 0; i < int(tree.Len()); i++ {
 		if v, b := tree.Get(i); !b || v != i {
 			t.Error("error", b, v)
 		}
@@ -26,15 +26,15 @@ func TestPutGet(t *testing.T) {
 
 	tree.Clear()
 	for _, i := range testutils.TestedArray {
-		tree.Set(i, i)
+		tree.Upsert(i, i)
 	}
 
-	if int(tree.Size()) != len(testutils.TestedArray) {
+	if int(tree.Len()) != len(testutils.TestedArray) {
 		t.Error(tree.Values())
 	}
 
 	vs := tree.Values()
-	if vs[0] != 1 || vs[int(tree.Size())-1] != 99 {
+	if vs[0] != 1 || vs[int(tree.Len())-1] != 99 {
 		t.Error(tree.Values())
 	}
 }
@@ -42,20 +42,20 @@ func TestPutGet(t *testing.T) {
 func TestRemove2(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, i := range testutils.TestedBigArray {
-		if !tree.Set(i, i) {
+		if !tree.Upsert(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
-	if int(tree.Size()) != len(testutils.TestedBigArray)-4 {
-		t.Error(int(tree.Size()), tree.Values())
+	if int(tree.Len()) != len(testutils.TestedBigArray)-4 {
+		t.Error(int(tree.Len()), tree.Values())
 	}
 
 	for _, v := range tree.Values() {
-		tree.Remove(v)
+		tree.Delete(v)
 	}
 
-	if int(tree.Size()) != 0 {
+	if int(tree.Len()) != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -63,21 +63,21 @@ func TestRemove2(t *testing.T) {
 func TestRemove1(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for _, i := range testutils.TestedArray {
-		if !tree.Set(i, i) {
+		if !tree.Upsert(i, i) {
 			// log.Println("equal key", i)
 		}
 	}
 
-	if int(int(tree.Size())) != len(testutils.TestedArray) {
-		t.Error(int(tree.Size()), tree.Values())
+	if int(int(tree.Len())) != len(testutils.TestedArray) {
+		t.Error(int(tree.Len()), tree.Values())
 	}
 
 	// log.Println(tree.debugString())
 	for _, v := range tree.Values() {
-		tree.Remove(v)
+		tree.Delete(v)
 	}
 
-	if int(tree.Size()) != 0 {
+	if int(tree.Len()) != 0 {
 		t.Error(tree.Values())
 	}
 }
@@ -91,12 +91,12 @@ func TestForce(t *testing.T) {
 		var priority []int
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
-			if tree.Put(v, v) {
+			if tree.InsertIfAbsent(v, v) {
 				priority = append(priority, v)
 			}
 		}
 
-		if int(tree.Size()) != len(priority) {
+		if int(tree.Len()) != len(priority) {
 			panic("")
 		}
 
@@ -116,7 +116,7 @@ func TestForce(t *testing.T) {
 
 			if _, ok := tree.Get(v); ok {
 
-				rv, ok := tree.Remove(v)
+				rv, ok := tree.Delete(v)
 				if !ok || rv != v {
 					panic("")
 				}
@@ -155,13 +155,13 @@ func BenchmarkPut(b *testing.B) {
 	b.StopTimer()
 	for i := 0; i < 10000; i++ {
 		v := rand.Int()
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 		// tree.check()
 	}
 	b.StartTimer()
 	for i := 0; i < b.N; i++ {
 		v := rand.Int()
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 	// b.Log(tree.rotateCount)
 }
@@ -173,13 +173,13 @@ func BenchmarkRemove(b *testing.B) {
 	var ri = 0
 
 	for i := 0; i < b.N; i++ {
-		if tree.Size() == 0 {
+		if tree.Len() == 0 {
 			b.StopTimer()
 			removelist = nil
 			ri = 0
 			for i := 0; i < 100; i++ {
 				v := rand.Intn(100)
-				if tree.Put(v, v) {
+				if tree.InsertIfAbsent(v, v) {
 					removelist = append(removelist, v)
 				}
 
@@ -192,7 +192,7 @@ func BenchmarkRemove(b *testing.B) {
 		}
 
 		v := removelist[ri]
-		tree.Remove(v)
+		tree.Delete(v)
 		ri += 1
 	}
 

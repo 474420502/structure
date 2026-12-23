@@ -9,7 +9,7 @@ import (
 func TestIteratorBasic(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -37,7 +37,7 @@ func TestIteratorBasic(t *testing.T) {
 func TestIteratorTraversal(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -60,7 +60,7 @@ func TestIteratorTraversal(t *testing.T) {
 func TestIteratorPrevNext(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -84,7 +84,7 @@ func TestIteratorPrevNext(t *testing.T) {
 func TestIteratorClone(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter1 := tree.Iterator()
@@ -107,7 +107,7 @@ func TestIteratorClone(t *testing.T) {
 func TestIteratorSeekByIndex(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -131,7 +131,7 @@ func TestIteratorSeekByIndex(t *testing.T) {
 func TestIteratorIndex(t *testing.T) {
 	tree := New(compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -173,7 +173,7 @@ func TestIteratorEmptyTree(t *testing.T) {
 
 func TestIteratorSingleElement(t *testing.T) {
 	tree := New(compare.Any[int])
-	tree.Put(42, 84)
+	tree.InsertIfAbsent(42, 84)
 
 	iter := tree.Iterator()
 
@@ -191,7 +191,7 @@ func TestIteratorSingleElement(t *testing.T) {
 func TestIteratorSeekBounds(t *testing.T) {
 	tree := New(compare.Any[int])
 	for _, value := range []int{0, 2, 4, 6, 8, 10} {
-		tree.Put(value, value)
+		tree.InsertIfAbsent(value, value)
 	}
 
 	iter := tree.Iterator()
@@ -227,7 +227,7 @@ func TestIteratorSeekBounds(t *testing.T) {
 	if exact := iter.SeekGE(11); exact || iter.Valid() {
 		t.Fatalf("SeekGE(11) should be invalid, got exact=%v valid=%v", exact, iter.Valid())
 	}
-	if iter.Index() != tree.Size() {
+	if iter.Index() != int64(tree.Len()) {
 		t.Fatalf("SeekGE(11) should set index to size, got %d", iter.Index())
 	}
 

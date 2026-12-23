@@ -671,7 +671,7 @@ func (tree *Tree[KEY, VALUE]) unionSetSlice(other *Tree[KEY, VALUE]) (result []*
 
 	const L = 0
 	const R = 1
-	result = make([]*Slice[KEY, VALUE], 0, tree.Size()+other.Size())
+	result = make([]*Slice[KEY, VALUE], 0, tree.Len()+other.Len())
 
 	// count := 0
 
@@ -715,9 +715,9 @@ func (tree *Tree[KEY, VALUE]) intersectionSlice(other *Tree[KEY, VALUE]) (result
 
 	const L = 0
 	const R = 1
-	capacity := tree.Size()
-	if other.Size() < capacity {
-		capacity = other.Size()
+	capacity := tree.Len()
+	if other.Len() < capacity {
+		capacity = other.Len()
 	}
 	result = make([]*Slice[KEY, VALUE], 0, capacity)
 
@@ -742,13 +742,13 @@ func (tree *Tree[KEY, VALUE]) intersectionSlice(other *Tree[KEY, VALUE]) (result
 		}
 	}
 
-	// log.Println("count:", count, tree.Size(), other.Size())
+	// log.Println("count:", count, tree.Len(), other.Len())
 	return
 }
 
 func (tree *Tree[KEY, VALUE]) differenceSetSlice(other *Tree[KEY, VALUE]) (result []*Slice[KEY, VALUE]) {
 	const R = 1
-	result = make([]*Slice[KEY, VALUE], 0, tree.Size())
+	result = make([]*Slice[KEY, VALUE], 0, tree.Len())
 
 	head1 := tree.head()
 	head2 := other.head()

@@ -41,7 +41,7 @@ func TestIteratorForce(t *testing.T) {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
-			for i := uint(idx); i < tree.Size(); i++ {
+			for i := uint(idx); i < uint(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -66,7 +66,7 @@ func TestIteratorForce(t *testing.T) {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
-			for i := uint(idx - 1); i < tree.Size(); i++ {
+			for i := uint(idx - 1); i < uint(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -132,7 +132,7 @@ func TestIteratorForce2(t *testing.T) {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
-			for i := uint(idx); i < tree.Size(); i++ {
+			for i := uint(idx); i < uint(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -157,7 +157,7 @@ func TestIteratorForce2(t *testing.T) {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
-			for i := uint(idx - 1); i < tree.Size(); i++ {
+			for i := uint(idx - 1); i < uint(tree.Len()); i++ {
 				if priority[i] != iter.Value() {
 					panic("")
 				}
@@ -199,7 +199,7 @@ func TestIteratorValidAlias(t *testing.T) {
 		t.Fatalf("empty iterator should be invalid")
 	}
 
-	tree.Set(1, 1)
+	tree.Upsert(1, 1)
 	iter.SeekToFirst()
 	if !iter.Valid() {
 		t.Fatalf("iterator should be valid after SeekToFirst on non-empty tree")

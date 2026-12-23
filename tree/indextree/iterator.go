@@ -25,7 +25,7 @@ func (iter *Iterator[KEY, VALUE]) Index() int64 {
 }
 
 func (iter *Iterator[KEY, VALUE]) SeekByIndex(index int64) {
-	if index < 0 || index >= iter.tree.Size() {
+	if index < 0 || index >= int64(iter.tree.Len()) {
 		iter.cur = nil
 		return
 	}
@@ -41,7 +41,7 @@ func (iter *Iterator[KEY, VALUE]) SeekToFirst() {
 
 func (iter *Iterator[KEY, VALUE]) SeekToLast() {
 	iter.cur = maximumNode(iter.tree.getRoot())
-	iter.pos = iter.tree.Size() - 1
+	iter.pos = int64(iter.tree.Len()) - 1
 }
 
 func (iter *Iterator[KEY, VALUE]) SeekLE(key KEY) bool {

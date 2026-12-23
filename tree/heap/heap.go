@@ -18,11 +18,6 @@ func New[T any](Compare compare.Compare[T]) *Tree[T] {
 	return h
 }
 
-// Size return the size of heap
-func (h *Tree[T]) Size() int {
-	return h.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (h *Tree[T]) Len() int {
@@ -66,8 +61,8 @@ func (h *Tree[T]) Top() (result T, ok bool) {
 	return
 }
 
-// Put put value to heap
-func (h *Tree[T]) Put(v T) {
+// Push pushes value into the heap
+func (h *Tree[T]) Push(v T) {
 
 	h.grow()
 

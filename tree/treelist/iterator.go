@@ -95,7 +95,7 @@ func (iter *Iterator[KEY, VALUE]) SeekToLast() {
 	const R = 1
 
 	iter.cur = iter.tree.root.Direct[R]
-	iter.idx = iter.tree.Size() - 1
+	iter.idx = int64(iter.tree.Len()) - 1
 
 }
 

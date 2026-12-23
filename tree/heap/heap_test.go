@@ -21,13 +21,13 @@ func TestHeapGrowSlimming(t *testing.T) {
 		for i := 0; i < 100; i++ {
 			v := rand.Intn(100)
 			results = append(results, v)
-			h.Put(v)
+			h.Push(v)
 		}
 		sort.Slice(results, func(i, j int) bool {
 			return results[i] > results[j]
 		})
 
-		if h.Size() != 100 || h.Empty() {
+		if h.Len() != 100 || h.Empty() {
 			t.Error("size != 100")
 		}
 
@@ -38,13 +38,13 @@ func TestHeapGrowSlimming(t *testing.T) {
 			}
 		}
 
-		if h.Size() != 0 {
+		if h.Len() != 0 {
 			t.Error("size != 0")
 		}
 
-		h.Put(1)
-		h.Put(5)
-		h.Put(2)
+		h.Push(1)
+		h.Push(5)
+		h.Push(2)
 
 		if r, _ := h.Top(); r != 5 {
 			t.Error("top is not equal to 5")
@@ -65,7 +65,7 @@ func TestHeapPushTopPop(t *testing.T) {
 	l := []int{9, 5, 15, 2, 3}
 	ol := []int{15, 9, 5, 3, 2}
 	for _, v := range l {
-		h.Put(v)
+		h.Push(v)
 	}
 
 	for _, tv := range ol {
@@ -82,7 +82,7 @@ func TestHeapPushTopPop(t *testing.T) {
 		}
 	}
 
-	if h.Size() != 0 {
+	if h.Len() != 0 {
 		t.Error("heap size is not equals to zero")
 	}
 
@@ -91,7 +91,7 @@ func TestHeapPushTopPop(t *testing.T) {
 	l = []int{3, 5, 2, 7, 1}
 
 	for _, v := range l {
-		h.Put(v)
+		h.Push(v)
 	}
 
 	sort.Slice(l, func(i, j int) bool {
@@ -132,8 +132,8 @@ func TestCase(t *testing.T) {
 
 		for i := 0; i < rand.Intn(90)+100; i++ {
 			v := source[i]
-			min.Put(v)
-			max.Put(v)
+			min.Push(v)
+			max.Push(v)
 		}
 
 		minlist := min.elements[0:min.size]
@@ -165,10 +165,10 @@ func TestCase(t *testing.T) {
 
 // 	b.ResetTimer()
 // 	for _, v := range results {
-// 		h.Put(v)
+// 		h.Push(v)
 // 	}
-// 	if h.Size() != b.N {
-// 		b.Error(h.Size())
+// 	if h.Len() != b.N {
+// 		b.Error(h.Len())
 // 	}
 // }
 
@@ -218,7 +218,7 @@ func TestCase(t *testing.T) {
 // 		for c := 0; c < 40; c++ {
 // 			v := randomdata.Number(0, 100)
 // 			// if _, ok := m[v]; !ok {
-// 			h.Put(v)
+// 			h.Push(v)
 // 			gods.Push(v)
 // 			// 	m[v] = v
 // 			// }
@@ -261,7 +261,7 @@ func TestCase(t *testing.T) {
 // 		h := New(compare.CompareAny[int])
 // 		b.StartTimer()
 // 		for _, v := range l {
-// 			h.Put(v)
+// 			h.Push(v)
 // 		}
 // 	}
 // }
@@ -279,7 +279,7 @@ func TestCase(t *testing.T) {
 // 	for c := 0; c < execCount; c++ {
 // 		b.StopTimer()
 // 		for _, v := range l {
-// 			h.Put(v)
+// 			h.Push(v)
 // 		}
 // 		b.StartTimer()
 // 		for h.size != 0 {
@@ -304,7 +304,7 @@ func TestCase(t *testing.T) {
 // 			h.Push(v)
 // 		}
 // 		b.StartTimer()
-// 		for h.Size() != 0 {
+// 		for h.Len() != 0 {
 // 			h.Pop()
 // 		}
 // 	}

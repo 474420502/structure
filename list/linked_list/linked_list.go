@@ -69,11 +69,6 @@ func (l *LinkedList[T]) Empty() bool {
 	return l.size == 0
 }
 
-// Size return the size of list
-func (l *LinkedList[T]) Size() uint {
-	return l.size
-}
-
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
 func (l *LinkedList[T]) Len() int {

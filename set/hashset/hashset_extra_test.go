@@ -7,7 +7,7 @@ import (
 
 func TestHashSetBehaviors(t *testing.T) {
 	set := New[int]()
-	if !set.Empty() || set.Size() != 0 || set.Len() != 0 {
+	if !set.Empty() || set.Len() != 0 || set.Len() != 0 {
 		t.Fatal("new set should be empty")
 	}
 

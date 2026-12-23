@@ -9,7 +9,7 @@ import (
 
 func TestRBTreeEmptyAndBoundaries(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
-	if tree.Len() != 0 || tree.Size() != 0 || tree.Height() != 0 {
+	if tree.Len() != 0 || tree.Len() != 0 || tree.Height() != 0 {
 		t.Fatal("new rbtree should be empty")
 	}
 	if _, ok := tree.Get(1); ok {
@@ -33,7 +33,7 @@ func TestRBTreeEmptyAndBoundaries(t *testing.T) {
 	}
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i*10)
+		tree.InsertIfAbsent(i, i*10)
 	}
 	if tree.Height() <= 0 {
 		t.Fatal("Height should be positive")
@@ -81,19 +81,19 @@ func TestRBTreeEmptyAndBoundaries(t *testing.T) {
 func TestRBTreeWriteSemantics(t *testing.T) {
 	tree := New[int, string](compare.Any[int])
 
-	if !tree.Put(1, "a") {
+	if !tree.InsertIfAbsent(1, "a") {
 		t.Fatal("Put should insert")
 	}
-	if tree.Put(1, "b") {
+	if tree.InsertIfAbsent(1, "b") {
 		t.Fatal("Put should preserve the existing value")
 	}
 	if v, _ := tree.Get(1); v != "a" {
 		t.Fatalf("Put changed value to %q", v)
 	}
 
-	if tree.Set(1, "b") {
-		// Set overwrites existing and reports false (no new insert).
-		t.Fatal("Set should report false when overwriting")
+	if !tree.Upsert(1, "b") {
+		// Upsert overwrites existing and reports true.
+		t.Fatal("Upsert should report true when overwriting")
 	}
 	if v, _ := tree.Get(1); v != "b" {
 		t.Fatalf("Set value = %q want b", v)

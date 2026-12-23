@@ -13,13 +13,13 @@ func TestBasicPutAndGet(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		if !tree.Put(i, i*10) {
+		if !tree.InsertIfAbsent(i, i*10) {
 			t.Errorf("Put failed for key %d", i)
 		}
 	}
 
-	if tree.Size() != 100 {
-		t.Errorf("expected size 100, got %d", tree.Size())
+	if tree.Len() != 100 {
+		t.Errorf("expected size 100, got %d", tree.Len())
 	}
 
 	for i := 0; i < 100; i++ {
@@ -41,9 +41,9 @@ func TestBasicPutAndGet(t *testing.T) {
 func TestPutDuplicate(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
-	tree.Put(1, 100)
-	if tree.Put(1, 200) {
-		t.Error("PutDuplicate should return false when updating existing key")
+	tree.InsertIfAbsent(1, 100)
+	if !tree.Upsert(1, 200) {
+		t.Error("Upsert should return true when updating existing key")
 	}
 
 	v, _ := tree.Get(1)
@@ -55,7 +55,7 @@ func TestPutDuplicate(t *testing.T) {
 func TestPutDuplicateWithCallback(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
-	tree.Put(1, 100)
+	tree.InsertIfAbsent(1, 100)
 	var oldValue int
 	tree.PutDuplicate(1, 200, func(s *Slice[int, int]) {
 		oldValue = s.Value
@@ -75,35 +75,34 @@ func TestRemove(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	for i := 0; i < 100; i++ {
-		removed := tree.Remove(i)
-		if removed == nil {
-			t.Errorf("Remove failed for key %d", i)
+		removed, ok := tree.Delete(i)
+		if !ok {
+			t.Errorf("Delete failed for key %d", i)
 		}
-		if removed.Key != i || removed.Value != i {
-			t.Errorf("Remove returned wrong value for key %d", i)
+		if removed != i {
+			t.Errorf("Delete returned wrong value for key %d", i)
 		}
 	}
 
-	if tree.Size() != 0 {
-		t.Errorf("expected size 0 after remove, got %d", tree.Size())
+	if tree.Len() != 0 {
+		t.Errorf("expected size 0 after remove, got %d", tree.Len())
 	}
 
-	removed := tree.Remove(999)
-	if removed != nil {
-		t.Error("Remove should return nil for non-existent key")
+	if _, ok := tree.Delete(999); ok {
+		t.Error("Delete should report false for a non-existent key")
 	}
 }
 
 func TestRemoveHead(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
-	tree.Put(5, 50)
-	tree.Put(3, 30)
-	tree.Put(7, 70)
+	tree.InsertIfAbsent(5, 50)
+	tree.InsertIfAbsent(3, 30)
+	tree.InsertIfAbsent(7, 70)
 
 	removed := tree.RemoveHead()
 	if removed == nil || removed.Key != 3 {
@@ -120,8 +119,8 @@ func TestRemoveHead(t *testing.T) {
 		t.Errorf("RemoveHead should return last key, got %v", removed)
 	}
 
-	if tree.Size() != 0 {
-		t.Errorf("expected size 0, got %d", tree.Size())
+	if tree.Len() != 0 {
+		t.Errorf("expected size 0, got %d", tree.Len())
 	}
 
 	removed = tree.RemoveHead()
@@ -133,9 +132,9 @@ func TestRemoveHead(t *testing.T) {
 func TestRemoveTail(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
-	tree.Put(5, 50)
-	tree.Put(3, 30)
-	tree.Put(7, 70)
+	tree.InsertIfAbsent(5, 50)
+	tree.InsertIfAbsent(3, 30)
+	tree.InsertIfAbsent(7, 70)
 
 	removed := tree.RemoveTail()
 	if removed == nil || removed.Key != 7 {
@@ -152,8 +151,8 @@ func TestRemoveTail(t *testing.T) {
 		t.Errorf("RemoveTail should return last key, got %v", removed)
 	}
 
-	if tree.Size() != 0 {
-		t.Errorf("expected size 0, got %d", tree.Size())
+	if tree.Len() != 0 {
+		t.Errorf("expected size 0, got %d", tree.Len())
 	}
 
 	removed = tree.RemoveTail()
@@ -166,7 +165,7 @@ func TestRemoveIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	removed := tree.RemoveIndex(0)
@@ -194,12 +193,12 @@ func TestRemoveRangeByIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.RemoveRangeByIndex(2, 5)
-	if tree.Size() != 6 {
-		t.Errorf("expected size 6, got %d", tree.Size())
+	if tree.Len() != 6 {
+		t.Errorf("expected size 6, got %d", tree.Len())
 	}
 
 	for i := 2; i <= 5; i++ {
@@ -209,8 +208,8 @@ func TestRemoveRangeByIndex(t *testing.T) {
 	}
 
 	tree.RemoveRangeByIndex(-1, 100)
-	if tree.Size() != 0 {
-		t.Errorf("expected size 0, got %d", tree.Size())
+	if tree.Len() != 0 {
+		t.Errorf("expected size 0, got %d", tree.Len())
 	}
 }
 
@@ -218,13 +217,13 @@ func TestClear(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.Clear()
 
-	if tree.Size() != 0 {
-		t.Errorf("expected size 0 after clear, got %d", tree.Size())
+	if tree.Len() != 0 {
+		t.Errorf("expected size 0 after clear, got %d", tree.Len())
 	}
 
 	_, ok := tree.Get(50)
@@ -241,9 +240,9 @@ func TestHead(t *testing.T) {
 		t.Error("Head on empty tree should return nil")
 	}
 
-	tree.Put(5, 50)
-	tree.Put(3, 30)
-	tree.Put(7, 70)
+	tree.InsertIfAbsent(5, 50)
+	tree.InsertIfAbsent(3, 30)
+	tree.InsertIfAbsent(7, 70)
 
 	head = tree.Head()
 	if head == nil || head.Key != 3 {
@@ -259,9 +258,9 @@ func TestTail(t *testing.T) {
 		t.Error("Tail on empty tree should return nil")
 	}
 
-	tree.Put(5, 50)
-	tree.Put(3, 30)
-	tree.Put(7, 70)
+	tree.InsertIfAbsent(5, 50)
+	tree.InsertIfAbsent(3, 30)
+	tree.InsertIfAbsent(7, 70)
 
 	tail = tree.Tail()
 	if tail == nil || tail.Key != 7 {
@@ -273,7 +272,7 @@ func TestIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i*10)
+		tree.InsertIfAbsent(i, i*10)
 	}
 
 	for i := 0; i < 100; i++ {
@@ -298,7 +297,7 @@ func TestIndexOf(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	for i := 0; i < 100; i++ {
@@ -322,7 +321,7 @@ func TestHeight(t *testing.T) {
 	}
 
 	for i := 0; i < 1000; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	h := tree.Height()
@@ -335,7 +334,7 @@ func TestTraverse(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	var result []int
@@ -359,7 +358,7 @@ func TestTraverseBreak(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	var count int
@@ -380,7 +379,7 @@ func TestSlice(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i*10)
+		tree.InsertIfAbsent(i, i*10)
 	}
 
 	slices := tree.Slice()
@@ -400,7 +399,7 @@ func TestIterator(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -426,7 +425,7 @@ func TestIteratorSeekToFirst(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 5; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -441,7 +440,7 @@ func TestIteratorSeekToLast(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -456,7 +455,7 @@ func TestIteratorPrev(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -486,7 +485,7 @@ func TestIteratorSeekGE(t *testing.T) {
 		if i%2 == 0 {
 			continue
 		}
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -524,7 +523,7 @@ func TestIteratorSeekGT(t *testing.T) {
 		if i%2 == 0 {
 			continue
 		}
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -562,7 +561,7 @@ func TestIteratorSeekLE(t *testing.T) {
 		if i%2 == 0 {
 			continue
 		}
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -603,7 +602,7 @@ func TestIteratorSeekLT(t *testing.T) {
 		if i%2 == 0 {
 			continue
 		}
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -638,7 +637,7 @@ func TestIteratorSeekByIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -663,7 +662,7 @@ func TestIteratorClone(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter1 := tree.Iterator()
@@ -683,7 +682,7 @@ func TestIteratorIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	iter := tree.Iterator()
@@ -702,11 +701,11 @@ func TestIntersection(t *testing.T) {
 	tree2 := New[int, int](compare.Any[int])
 
 	for i := 1; i < 5; i++ {
-		tree1.Put(i, i)
+		tree1.InsertIfAbsent(i, i)
 	}
 
 	for i := 2; i < 6; i++ {
-		tree2.Put(i, i)
+		tree2.InsertIfAbsent(i, i)
 	}
 
 	result := tree1.Intersection(tree2)
@@ -729,11 +728,11 @@ func TestUnionSets(t *testing.T) {
 	tree2 := New[int, int](compare.Any[int])
 
 	for i := 1; i < 5; i++ {
-		tree1.Put(i, i)
+		tree1.InsertIfAbsent(i, i)
 	}
 
 	for i := 3; i < 7; i++ {
-		tree2.Put(i, i)
+		tree2.InsertIfAbsent(i, i)
 	}
 
 	result := tree1.UnionSets(tree2)
@@ -755,11 +754,11 @@ func TestDifferenceSets(t *testing.T) {
 	tree2 := New[int, int](compare.Any[int])
 
 	for i := 1; i < 5; i++ {
-		tree1.Put(i, i)
+		tree1.InsertIfAbsent(i, i)
 	}
 
 	for i := 3; i < 7; i++ {
-		tree2.Put(i, i)
+		tree2.InsertIfAbsent(i, i)
 	}
 
 	result := tree1.DifferenceSets(tree2)
@@ -778,13 +777,13 @@ func TestTrim(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.Trim(25, 75)
 
-	if tree.Size() != 51 {
-		t.Errorf("Trim(25, 75) should leave 51 elements, got %d", tree.Size())
+	if tree.Len() != 51 {
+		t.Errorf("Trim(25, 75) should leave 51 elements, got %d", tree.Len())
 	}
 
 	if _, ok := tree.Get(24); ok {
@@ -805,13 +804,13 @@ func TestTrimByIndex(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	tree.TrimByIndex(25, 75)
 
-	if tree.Size() != 51 {
-		t.Errorf("TrimByIndex(25, 75) should leave 51 elements, got %d", tree.Size())
+	if tree.Len() != 51 {
+		t.Errorf("TrimByIndex(25, 75) should leave 51 elements, got %d", tree.Len())
 	}
 
 	first := tree.Index(0)
@@ -819,7 +818,7 @@ func TestTrimByIndex(t *testing.T) {
 		t.Errorf("First element should be key 25, got %d", first.Key)
 	}
 
-	last := tree.Index(tree.Size() - 1)
+	last := tree.Index(int64(tree.Len()) - 1)
 	if last.Key != 75 {
 		t.Errorf("Last element should be key 75, got %d", last.Key)
 	}
@@ -836,7 +835,7 @@ func TestNewWithMaxLevel(t *testing.T) {
 	tree := NewWithMaxLevel[int, int](8, compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	if tree.Height() > 8 {
@@ -850,7 +849,7 @@ func TestNewWithMaxLevel(t *testing.T) {
 
 	tree3 := NewWithMaxLevel[int, int](100, compare.Any[int])
 	for i := 0; i < 100; i++ {
-		tree3.Put(i, i)
+		tree3.InsertIfAbsent(i, i)
 	}
 	if tree3.Height() > MaxLevel {
 		t.Errorf("Height should not exceed MaxLevel %d, got %d", MaxLevel, tree3.Height())
@@ -865,14 +864,14 @@ func TestConcurrentPut(t *testing.T) {
 		wg.Add(1)
 		go func(key int) {
 			defer wg.Done()
-			tree.Put(key, key)
+			tree.InsertIfAbsent(key, key)
 		}(i)
 	}
 
 	wg.Wait()
 
-	if tree.Size() != 100 {
-		t.Errorf("expected size 100 after concurrent puts, got %d", tree.Size())
+	if tree.Len() != 100 {
+		t.Errorf("expected size 100 after concurrent puts, got %d", tree.Len())
 	}
 }
 
@@ -880,7 +879,7 @@ func TestConcurrentGet(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 100; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	var wg sync.WaitGroup
@@ -904,7 +903,7 @@ func TestConcurrentPutAndGet(t *testing.T) {
 		wg.Add(1)
 		go func(key int) {
 			defer wg.Done()
-			tree.Put(key, key)
+			tree.InsertIfAbsent(key, key)
 		}(i)
 	}
 
@@ -928,7 +927,7 @@ func TestRandomOperations(t *testing.T) {
 		key := r.Intn(1000)
 		value := r.Intn(10000)
 
-		tree.Put(key, value)
+		tree.Upsert(key, value)
 		expected[key] = value
 
 		if r.Intn(10) == 0 {
@@ -964,7 +963,7 @@ func TestIteratorSeekRandom(t *testing.T) {
 	for i := 0; i < 1000; i++ {
 		key := r.Intn(10000)
 		keys = append(keys, key)
-		tree.Put(key, key)
+		tree.InsertIfAbsent(key, key)
 	}
 
 	sort.Ints(keys)
@@ -986,12 +985,12 @@ func TestIteratorSeekRandom(t *testing.T) {
 func TestSet(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
-	if !tree.Set(1, 100) {
-		t.Error("Set on new key should return true")
+	if tree.Upsert(1, 100) {
+		t.Error("Upsert on new key should return false")
 	}
 
-	if tree.Set(1, 200) {
-		t.Error("Set on existing key should return false")
+	if !tree.Upsert(1, 200) {
+		t.Error("Upsert on existing key should return true")
 	}
 
 	v, _ := tree.Get(1)
@@ -1010,11 +1009,11 @@ func TestStress(t *testing.T) {
 
 		switch op {
 		case 0, 1, 2:
-			tree.Put(key, key)
+			tree.InsertIfAbsent(key, key)
 		case 3, 4:
 			tree.Get(key)
 		case 5:
-			tree.Remove(key)
+			tree.Delete(key)
 		case 6:
 			iter := tree.Iterator()
 			if iter.Valid() {
@@ -1027,7 +1026,7 @@ func TestStress(t *testing.T) {
 			iter := tree.Iterator()
 			iter.SeekToLast()
 		case 9:
-			tree.Size()
+			tree.Len()
 		}
 	}
 }

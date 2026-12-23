@@ -13,7 +13,7 @@ import (
 	avl "github.com/474420502/structure/tree/avl"
 	indextree "github.com/474420502/structure/tree/indextree"
 
-	testutils "github.com/474420502/structure/tree/test_utils"
+	testutils "github.com/474420502/structure/internal/testutils"
 )
 
 const Level0 = 100000
@@ -35,7 +35,7 @@ func BenchmarkPut(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		v := []byte(strconv.Itoa(i))
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
 }
@@ -57,11 +57,11 @@ func BenchmarkPut2(b *testing.B) {
 		if idx >= len(data) {
 			idx = 0
 		}
-		tree.Put(data[idx], data[idx])
+		tree.InsertIfAbsent(data[idx], data[idx])
 		idx++
 	}
 
-	b.Log(tree.Size())
+	b.Log(tree.Len())
 }
 
 func BenchmarkPut3(b *testing.B) {
@@ -86,9 +86,9 @@ func BenchmarkPut3(b *testing.B) {
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			v := data[i+start]
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
-		// b.Log(tree.Size())
+		// b.Log(tree.Len())
 	})
 
 	b.Run("treelist", func(b *testing.B) {
@@ -99,7 +99,7 @@ func BenchmarkPut3(b *testing.B) {
 		// b.N = 100
 		for i := 0; i < b.N; i++ {
 			v := data[i+start]
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
 
 	})
@@ -112,7 +112,7 @@ func BenchmarkPut3(b *testing.B) {
 		// b.N = 100
 		for i := 0; i < b.N; i++ {
 			v := data[i+start]
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
 
 	})
@@ -123,7 +123,7 @@ func BenchmarkPut3(b *testing.B) {
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			v := data[i+start]
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
 
 	})
@@ -136,7 +136,7 @@ func BenchmarkIndex(b *testing.B) {
 
 	for i := 0; i < Level1; i++ {
 		v := []byte(strconv.Itoa(i))
-		tree.Put(v, v)
+		tree.InsertIfAbsent(v, v)
 	}
 
 	b.ResetTimer()
@@ -160,7 +160,7 @@ func TestRemoveRange(t *testing.T) {
 		tree.compare = compare.ArrayLenAny[[]byte]
 		for i := 0; i < level; i += rand.Intn(10) + 10 {
 			v := []byte(strconv.Itoa(i))
-			tree.Put(v, v)
+			tree.InsertIfAbsent(v, v)
 		}
 
 		s := rand.Intn(level)
@@ -195,8 +195,8 @@ func TestRemoveRange(t *testing.T) {
 // 		treeEx.compare = compare.CompareBytesLen[[]byte]
 // 		for i := 0; i < level; i += rand.Intn(10) + 1 {
 // 			v := []byte(strconv.Itoa(i))
-// 			// tree.Put(v, v)
-// 			treeEx.Put(v, v)
+// 			// tree.InsertIfAbsent(v, v)
+// 			treeEx.InsertIfAbsent(v, v)
 // 		}
 
 // 		s := rand.Intn(level)
@@ -235,8 +235,8 @@ func TestTrimBench(t *testing.T) {
 	// 	treeEx.compare = compare.CompareBytesLen[[]byte]
 	// 	for i := 0; i < level; i += rand.Intn(10) + 1 {
 	// 		v := []byte(strconv.Itoa(i))
-	// 		tree.Put(v, v)
-	// 		treeEx.Put(v, v)
+	// 		tree.InsertIfAbsent(v, v)
+	// 		treeEx.InsertIfAbsent(v, v)
 	// 	}
 
 	// 	s := rand.Intn(level)
@@ -292,7 +292,7 @@ func estIntersectionP(t *testing.T) {
 			// cost2 += time.Since(now)
 
 			// now = time.Now()
-			tree1.Put(v, v)
+			tree1.InsertIfAbsent(v, v)
 			// cost1 += time.Since(now)
 		}
 
@@ -303,7 +303,7 @@ func estIntersectionP(t *testing.T) {
 			// cost2 += time.Since(now)
 
 			// now = time.Now()
-			tree2.Put(v, v)
+			tree2.InsertIfAbsent(v, v)
 			// cost1 += time.Since(now)
 		}
 
@@ -342,16 +342,16 @@ func benchmarkSetTrees(size int) (*Tree[int, int], *Tree[int, int]) {
 	tree2 := New[int, int](compare.Any[int])
 
 	for i := 0; i < size; i += 2 {
-		tree1.Put(i, i)
+		tree1.InsertIfAbsent(i, i)
 	}
 
 	for i := 1; i < size; i += 2 {
-		tree2.Put(i, i)
+		tree2.InsertIfAbsent(i, i)
 	}
 
 	for i := size / 4; i < size+size/4; i += 4 {
-		tree1.Put(i, i)
-		tree2.Put(i, i)
+		tree1.InsertIfAbsent(i, i)
+		tree2.InsertIfAbsent(i, i)
 	}
 
 	return tree1, tree2
@@ -370,7 +370,7 @@ func oldIntersectionBenchmark(tree, other *Tree[int, int]) *Tree[int, int] {
 		case c > 0:
 			head2 = head2.Direct[R]
 		default:
-			result.Put(head1.Key, head1.Value)
+			result.InsertIfAbsent(head1.Key, head1.Value)
 			head1 = head1.Direct[R]
 			head2 = head2.Direct[R]
 		}
@@ -387,23 +387,23 @@ func oldUnionBenchmark(tree, other *Tree[int, int]) *Tree[int, int] {
 		c := tree.compare(head1.Key, head2.Key)
 		switch {
 		case c < 0:
-			result.Put(head1.Key, head1.Value)
+			result.InsertIfAbsent(head1.Key, head1.Value)
 			head1 = head1.Direct[R]
 		case c > 0:
-			result.Put(head2.Key, head2.Value)
+			result.InsertIfAbsent(head2.Key, head2.Value)
 			head2 = head2.Direct[R]
 		default:
-			result.Put(head1.Key, head1.Value)
+			result.InsertIfAbsent(head1.Key, head1.Value)
 			head1 = head1.Direct[R]
 			head2 = head2.Direct[R]
 		}
 	}
 	for head1 != nil {
-		result.Put(head1.Key, head1.Value)
+		result.InsertIfAbsent(head1.Key, head1.Value)
 		head1 = head1.Direct[R]
 	}
 	for head2 != nil {
-		result.Put(head2.Key, head2.Value)
+		result.InsertIfAbsent(head2.Key, head2.Value)
 		head2 = head2.Direct[R]
 	}
 	return result
@@ -418,7 +418,7 @@ func oldDifferenceBenchmark(tree, other *Tree[int, int]) *Tree[int, int] {
 		c := tree.compare(head1.Key, head2.Key)
 		switch {
 		case c < 0:
-			result.Put(head1.Key, head1.Value)
+			result.InsertIfAbsent(head1.Key, head1.Value)
 			head1 = head1.Direct[R]
 		case c > 0:
 			head2 = head2.Direct[R]
@@ -428,7 +428,7 @@ func oldDifferenceBenchmark(tree, other *Tree[int, int]) *Tree[int, int] {
 		}
 	}
 	for head1 != nil {
-		result.Put(head1.Key, head1.Value)
+		result.InsertIfAbsent(head1.Key, head1.Value)
 		head1 = head1.Direct[R]
 	}
 	return result
@@ -441,7 +441,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := oldIntersectionBenchmark(tree1, tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty intersection")
 			}
 		}
@@ -451,7 +451,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := tree1.Intersection(tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty intersection")
 			}
 		}
@@ -461,7 +461,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := oldUnionBenchmark(tree1, tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty union")
 			}
 		}
@@ -471,7 +471,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := tree1.UnionSets(tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty union")
 			}
 		}
@@ -481,7 +481,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := oldDifferenceBenchmark(tree1, tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty difference")
 			}
 		}
@@ -491,7 +491,7 @@ func BenchmarkSetOperations(b *testing.B) {
 		b.ReportAllocs()
 		for i := 0; i < b.N; i++ {
 			result := tree1.DifferenceSets(tree2)
-			if result.Size() == 0 {
+			if result.Len() == 0 {
 				b.Fatal("unexpected empty difference")
 			}
 		}

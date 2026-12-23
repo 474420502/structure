@@ -12,7 +12,7 @@ import (
 func TestOrderedMapOperations(t *testing.T) {
 	m := New[int, string](compare.Any[int])
 
-	if !m.IsEmpty() || m.Len() != 0 || m.Size() != 0 {
+	if !m.IsEmpty() || m.Len() != 0 || m.Len() != 0 {
 		t.Fatal("new map should be empty")
 	}
 
@@ -36,10 +36,10 @@ func TestOrderedMapOperations(t *testing.T) {
 		t.Fatalf("Upsert value = %q want TWO", v)
 	}
 
-	if !m.Put(1, "one") {
+	if !m.InsertIfAbsent(1, "one") {
 		t.Fatal("Put should insert")
 	}
-	if m.Put(1, "ONE") {
+	if m.InsertIfAbsent(1, "ONE") {
 		t.Fatal("Put should preserve existing value")
 	}
 	if v, _ := m.Get(1); v != "one" {
@@ -56,7 +56,7 @@ func TestOrderedMapOperations(t *testing.T) {
 	if _, ok := m.Delete(2); ok {
 		t.Fatal("Delete missing should be false")
 	}
-	if _, ok := m.Remove(3); !ok {
+	if _, ok := m.Delete(3); !ok {
 		t.Fatal("Remove(3) should succeed")
 	}
 
@@ -76,7 +76,7 @@ func TestOrderedMapOperations(t *testing.T) {
 func TestOrderedMapIndexOperations(t *testing.T) {
 	m := New[string, int](compare.ArrayAny[string])
 	for _, k := range []string{"c", "a", "b", "d"} {
-		m.Set(k, len(k))
+		m.Upsert(k, len(k))
 	}
 
 	if got := m.IndexOf("a"); got != 0 {
@@ -111,7 +111,7 @@ func TestOrderedMapIndexOperations(t *testing.T) {
 func TestOrderedMapIteratorNavigation(t *testing.T) {
 	m := New[int, int](compare.Any[int])
 	for i := 0; i < 10; i++ {
-		m.Set(i, i*10)
+		m.Upsert(i, i*10)
 	}
 
 	iter := m.Iterator()
@@ -191,7 +191,7 @@ func TestOrderedMapRandomizedAgainstMap(t *testing.T) {
 				}
 			}
 		case 1:
-			m.Set(key, value)
+			m.Upsert(key, value)
 			expected[key] = value
 		case 2:
 			m.Upsert(key, value)
@@ -229,7 +229,7 @@ func TestOrderedMapRandomizedAgainstMap(t *testing.T) {
 func TestOrderedMapStringKeys(t *testing.T) {
 	m := New[string, int](compare.ArrayAny[string])
 	for _, k := range []string{"b", "a", "aa", "ab"} {
-		m.Set(k, len(k))
+		m.Upsert(k, len(k))
 	}
 	want := []string{"a", "aa", "ab", "b"}
 	if got := m.Keys(); !reflect.DeepEqual(got, want) {

@@ -13,17 +13,17 @@ func TestBasicOperations(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 
 	for i := 0; i < 10; i++ {
-		if !tree.Put(i, i*10) {
+		if !tree.InsertIfAbsent(i, i*10) {
 			t.Fatalf("expected first insert for %d to succeed", i)
 		}
 	}
 
-	if tree.Put(5, 999) {
+	if tree.InsertIfAbsent(5, 999) {
 		t.Fatal("duplicate Put should not insert")
 	}
 
-	if inserted := tree.Set(5, 999); inserted {
-		t.Fatal("Set should report false when overwriting")
+	if replaced := tree.Upsert(5, 999); !replaced {
+		t.Fatal("Upsert should report true when overwriting")
 	}
 
 	value, ok := tree.Get(5)
@@ -36,7 +36,7 @@ func TestBasicOperations(t *testing.T) {
 	}
 
 	for i := 0; i < 10; i += 2 {
-		if _, ok := tree.Remove(i); !ok {
+		if _, ok := tree.Delete(i); !ok {
 			t.Fatalf("expected remove(%d) to succeed", i)
 		}
 	}
@@ -58,7 +58,7 @@ func TestBasicOperations(t *testing.T) {
 func TestIteratorOperations(t *testing.T) {
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < 20; i += 2 {
-		tree.Put(i, i*2)
+		tree.InsertIfAbsent(i, i*2)
 	}
 
 	iter := tree.Iterator()
@@ -122,15 +122,15 @@ func TestRandomizedAgainstMap(t *testing.T) {
 
 		switch random.Intn(4) {
 		case 0:
-			tree.Put(key, value)
+			tree.InsertIfAbsent(key, value)
 			if _, exists := expected[key]; !exists {
 				expected[key] = value
 			}
 		case 1:
-			tree.Set(key, value)
+			tree.Upsert(key, value)
 			expected[key] = value
 		case 2:
-			tree.Remove(key)
+			tree.Delete(key)
 			delete(expected, key)
 		default:
 			got, ok := tree.Get(key)
@@ -155,7 +155,7 @@ func TestSequentialHeightBound(t *testing.T) {
 	const n = 50000
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < n; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 
 	stats := tree.BenchmarkStats()
@@ -168,8 +168,8 @@ func TestSequentialHeightBound(t *testing.T) {
 func validateTree(t *testing.T, tree *Tree[int, int], expected map[int]int) {
 	t.Helper()
 
-	if int(tree.Size()) != len(expected) {
-		t.Fatalf("size mismatch: got %d want %d", tree.Size(), len(expected))
+	if int(tree.Len()) != len(expected) {
+		t.Fatalf("size mismatch: got %d want %d", tree.Len(), len(expected))
 	}
 
 	if len(expected) == 0 {

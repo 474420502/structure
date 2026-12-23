@@ -12,7 +12,7 @@ import (
 
 func TestBTreeBasic(t *testing.T) {
 	tree := New[int, string](compare.Any[int])
-	if !tree.Empty() || tree.Len() != 0 || tree.Size() != 0 || tree.Height() != 0 {
+	if !tree.Empty() || tree.Len() != 0 || tree.Len() != 0 || tree.Height() != 0 {
 		t.Fatal("new tree should be empty")
 	}
 	if _, ok := tree.Get(1); ok {
@@ -28,17 +28,17 @@ func TestBTreeBasic(t *testing.T) {
 		t.Fatal("Max on empty tree should be false")
 	}
 
-	if !tree.Put(1, "a") {
+	if !tree.InsertIfAbsent(1, "a") {
 		t.Fatal("Put should insert a missing key")
 	}
-	if tree.Put(1, "b") {
+	if tree.InsertIfAbsent(1, "b") {
 		t.Fatal("Put should preserve an existing value")
 	}
 	if v, _ := tree.Get(1); v != "a" {
 		t.Fatalf("Put changed the value to %q", v)
 	}
-	if tree.Set(1, "b") {
-		t.Fatal("Set should report false when overwriting")
+	if !tree.Upsert(1, "b") {
+		t.Fatal("Upsert should report true when overwriting")
 	}
 	if v, _ := tree.Get(1); v != "b" {
 		t.Fatalf("Set value = %q want b", v)
@@ -79,7 +79,7 @@ func TestBTreeBasic(t *testing.T) {
 func TestBTreeStringKeys(t *testing.T) {
 	tree := New[string, int](compare.ArrayAny[string])
 	for _, k := range []string{"b", "a", "aa", "ab", "z"} {
-		tree.Set(k, len(k))
+		tree.Upsert(k, len(k))
 	}
 	var got []string
 	tree.Traverse(func(k string, v int) bool { got = append(got, k); return true })
@@ -181,13 +181,13 @@ func TestBTreeRandomizedAgainstMap(t *testing.T) {
 			value := random.Intn(100000)
 			switch random.Intn(5) {
 			case 0:
-				if tree.Put(key, value) {
+				if tree.InsertIfAbsent(key, value) {
 					if _, exists := ref[key]; !exists {
 						ref[key] = value
 					}
 				}
 			case 1:
-				tree.Set(key, value)
+				tree.Upsert(key, value)
 				ref[key] = value
 			case 2:
 				tree.Upsert(key, value)
@@ -221,7 +221,7 @@ func TestBTreeMonotoneHeight(t *testing.T) {
 	const n = 100000
 	tree := New[int, int](compare.Any[int])
 	for i := 0; i < n; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 	height := tree.Height()
 	maxHeight := int(math.Log(float64(n+1))/math.Log(float64(tree.degree))) + 2
@@ -239,7 +239,7 @@ func TestBTreeMonotoneHeight(t *testing.T) {
 func TestBTreeDeleteEdgeCases(t *testing.T) {
 	tree := NewWithDegree[int, int](compare.Any[int], 2)
 	for i := 0; i < 64; i++ {
-		tree.Put(i, i)
+		tree.InsertIfAbsent(i, i)
 	}
 	for i := 0; i < 64; i++ {
 		if v, ok := tree.Delete(i); !ok || v != i {

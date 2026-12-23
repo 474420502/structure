@@ -1,4 +1,4 @@
-package treequeue
+package priority
 
 import (
 	"fmt"
@@ -19,7 +19,7 @@ func TestMain(t *testing.T) {
 	for i := 0; i < count; i++ {
 		v := r.Intn(10)
 
-		if tree.Put(v, v) {
+		if tree.PutDuplicate(v, v) {
 			s = append(s, v)
 		}
 
@@ -30,11 +30,11 @@ func TestMain(t *testing.T) {
 	// log.Println()
 	log.Println(tree.Get(5))
 	log.Println(tree.Gets(5))
-	tree.Remove(5)
+	tree.Delete(5)
 	tree.check()
 	log.Println(tree.Get(5))
 
-	for tree.Size() != 0 {
+	for tree.Len() != 0 {
 		tree.PopTail()
 		log.Println(tree.view())
 		tree.check()
@@ -68,12 +68,12 @@ func TestCase1(t *testing.T) {
 
 	for i := 0; i < 20; i++ {
 		v := rand.Intn(10)
-		q.Put(v, i)
+		q.PutDuplicate(v, i)
 		q.check()
 		// log.Println(q.debugStringWithValue())
 	}
 
-	q.Remove(2)
+	q.Delete(2)
 	q.check()
 
 }
@@ -86,7 +86,7 @@ func TestIteratorValidAlias(t *testing.T) {
 		t.Fatal("empty iterator should be invalid")
 	}
 
-	q.Put(1, 1)
+	q.PutDuplicate(1, 1)
 	iter.SeekToFirst()
 
 	if iter.Valid() != iter.Vaild() {
@@ -105,7 +105,7 @@ func TestExtractForce(t *testing.T) {
 		var offset = 0.00001
 		for i := 0; i < 200; i++ {
 			v := rand.Intn(1000)
-			queue.Put(v, i)
+			queue.PutDuplicate(v, i)
 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 			offset += 0.00001
 		}
@@ -149,7 +149,7 @@ func TestExtractForce(t *testing.T) {
 // 		var offset = 0.00001
 // 		for i := 0; i < 200; i++ {
 // 			v := rand.Intn(1000)
-// 			queue.Put(v, i)
+// 			queue.PutDuplicate(v, i)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -158,8 +158,8 @@ func TestExtractForce(t *testing.T) {
 // 			return priority[i].Key() < priority[j].Key()
 // 		})
 
-// 		var start = rand.Intn(int(queue.Size()))
-// 		var end = rand.Intn(int(queue.Size()))
+// 		var start = rand.Intn(int(queue.Len()))
+// 		var end = rand.Intn(int(queue.Len()))
 // 		if start > end {
 // 			start, end = end, start
 // 		}
@@ -182,7 +182,7 @@ func TestExtractForce(t *testing.T) {
 
 // 		for i := 0; i < 10; i++ {
 // 			v := rand.Intn(1000)
-// 			queue.Put(v, i)
+// 			queue.PutDuplicate(v, i)
 // 		}
 
 // 		queue.check()
@@ -197,7 +197,7 @@ func TestRemoveForce(t *testing.T) {
 		var offset = 0.00001
 		for i := 0; i < 40; i++ {
 			v := rand.Intn(100)
-			queue.Put(v, i)
+			queue.PutDuplicate(v, i)
 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 			offset += 0.00001
 		}
@@ -206,7 +206,7 @@ func TestRemoveForce(t *testing.T) {
 			return priority[i].Key() < priority[j].Key()
 		})
 
-		for queue.Size() > 15 {
+		for queue.Len() > 15 {
 
 			ridx := rand.Intn(len(priority))
 			k := priority[ridx].Key() //TODO: 必须选择第一个.
@@ -221,14 +221,14 @@ func TestRemoveForce(t *testing.T) {
 
 			priority = append(priority[0:ridx], priority[ridx+1:]...)
 
-			queue.Remove(int(k))
+			queue.Delete(int(k))
 			queue.check()
 
 		}
 
 		for i := 0; i < 5; i++ {
 			v := rand.Intn(1000)
-			queue.Put(v, i)
+			queue.PutDuplicate(v, i)
 		}
 
 		queue.check()
@@ -243,7 +243,7 @@ func TestRemoveForce(t *testing.T) {
 // 		var offset = 0.00001
 // 		for i := 0; i < 20; i++ {
 // 			v := rand.Intn(100)
-// 			queue.Put(v, i)
+// 			queue.PutDuplicate(v, i)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -252,8 +252,8 @@ func TestRemoveForce(t *testing.T) {
 // 			return priority[i].Key() < priority[j].Key()
 // 		})
 
-// 		var sidx = rand.Intn(int(queue.Size()))
-// 		var eidx = rand.Intn(int(queue.Size()))
+// 		var sidx = rand.Intn(int(queue.Len()))
+// 		var eidx = rand.Intn(int(queue.Len()))
 // 		if sidx > eidx {
 // 			sidx, eidx = eidx, sidx
 // 		}
@@ -305,7 +305,7 @@ func TestRemoveForce(t *testing.T) {
 // 		var offset = 0.00001
 // 		for i := 0; i < 20; i++ {
 // 			v := rand.Intn(100)
-// 			queue.Put(v, i)
+// 			queue.PutDuplicate(v, i)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -314,8 +314,8 @@ func TestRemoveForce(t *testing.T) {
 // 			return priority[i].Key() < priority[j].Key()
 // 		})
 
-// 		var sidx = rand.Intn(int(queue.Size()))
-// 		var eidx = rand.Intn(int(queue.Size()))
+// 		var sidx = rand.Intn(int(queue.Len()))
+// 		var eidx = rand.Intn(int(queue.Len()))
 // 		if sidx > eidx {
 // 			sidx, eidx = eidx, sidx
 // 		}
@@ -359,7 +359,7 @@ func TestRemoveForce(t *testing.T) {
 // 		var offset = 0.00001
 // 		for i := 0; i < 40; i++ {
 // 			v := rand.Intn(100)
-// 			queue.Put(v, v)
+// 			queue.PutDuplicate(v, v)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -422,7 +422,7 @@ func TestRemoveForce(t *testing.T) {
 // 		var offset = 0.00001
 // 		for i := 0; i < 40; i++ {
 // 			v := rand.Intn(100)
-// 			queue.Put(v, v)
+// 			queue.PutDuplicate(v, v)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -455,7 +455,7 @@ func TestRemoveForce(t *testing.T) {
 // 					break
 // 				}
 
-// 				t1 := queue.Index(queue.Size() - 1)
+// 				t1 := queue.Index(queue.Len() - 1)
 // 				if t1.Key() != tslice.Key() || t1.Value() != tslice.Value() {
 // 					panic("")
 // 				}
@@ -482,7 +482,7 @@ func TestRemoveForce(t *testing.T) {
 
 // 		for i := 0; i < 40; i++ {
 // 			v := rand.Intn(100)
-// 			queue.Put(v, v)
+// 			queue.PutDuplicate(v, v)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -534,8 +534,8 @@ func TestRemoveForce(t *testing.T) {
 // 			}
 // 		}
 
-// 		var sidx = rand.Intn(int(queue.Size()))
-// 		var eidx = rand.Intn(int(queue.Size()))
+// 		var sidx = rand.Intn(int(queue.Len()))
+// 		var eidx = rand.Intn(int(queue.Len()))
 // 		if sidx > eidx {
 // 			sidx, eidx = eidx, sidx
 // 		}
@@ -568,7 +568,7 @@ func TestRemoveForce(t *testing.T) {
 
 // 		for i := 0; i < 40; i++ {
 // 			v := rand.Intn(200)
-// 			queue.Put(v, v)
+// 			queue.PutDuplicate(v, v)
 // 			priority = append(priority, &dSlice[float64]{float64(v) + offset, i})
 // 			offset += 0.00001
 // 		}
@@ -577,8 +577,8 @@ func TestRemoveForce(t *testing.T) {
 // 			return priority[i].Key() < priority[j].Key()
 // 		})
 
-// 		sidx = rand.Intn(int(queue.Size()))
-// 		eidx = rand.Intn(int(queue.Size()))
+// 		sidx = rand.Intn(int(queue.Len()))
+// 		eidx = rand.Intn(int(queue.Len()))
 // 		if sidx > eidx {
 // 			sidx, eidx = eidx, sidx
 // 		}
@@ -619,8 +619,8 @@ func TestRemoveForce(t *testing.T) {
 
 // 		queue.check()
 
-// 		if queue.Size() != 0 && len(priority) != 0 {
-// 			sidx = rand.Intn(int(queue.Size()))
+// 		if queue.Len() != 0 && len(priority) != 0 {
+// 			sidx = rand.Intn(int(queue.Len()))
 // 			v2 := priority[sidx]
 // 			v3 := queue.Index(int64(sidx))
 

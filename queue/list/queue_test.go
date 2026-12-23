@@ -34,7 +34,7 @@ func TestForcePush(t *testing.T) {
 				panic("")
 			}
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
@@ -61,11 +61,11 @@ func TestForcePush(t *testing.T) {
 			// }
 			// log.Println(n, n2)
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
-			if queue1.Size() != 0 {
+			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					back := queue2.Back()
 					if queue1.PopBack() != back.Value {
@@ -90,11 +90,11 @@ func TestForcePush(t *testing.T) {
 				}
 			}
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
-			if queue1.Size() != 0 {
+			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					front2 := queue2.Front()
 					front1 := queue1.PopFront()
@@ -109,7 +109,7 @@ func TestForcePush(t *testing.T) {
 
 		}
 
-		for queue1.Size() != 0 {
+		for queue1.Len() != 0 {
 			if queue1.Front().Value() != queue2.Front().Value {
 				panic(fmt.Errorf("%d,%d", queue1.Front().Value(), queue2.Front().Value))
 			}
@@ -118,7 +118,7 @@ func TestForcePush(t *testing.T) {
 				panic("")
 			}
 
-			if queue1.Size() != int64(queue2.Len()) {
+			if queue1.Len() != queue2.Len() {
 				panic("")
 			}
 
