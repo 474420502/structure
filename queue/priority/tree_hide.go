@@ -7,11 +7,11 @@ import (
 var errOutOfIndex = "out of index"
 var errLowerGtHigh = "low is behind high"
 
-func (tree *Tree[KEY, VALUE]) getRoot() *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) getRoot() *Node[KEY, VALUE] {
 	return tree.Center.Children[1]
 }
 
-func (tree *Tree[KEY, VALUE]) put(parent *Node[KEY, VALUE], child int, key KEY) (target *Node[KEY, VALUE], isExists int) {
+func (tree *Queue[KEY, VALUE]) put(parent *Node[KEY, VALUE], child int, key KEY) (target *Node[KEY, VALUE], isExists int) {
 
 	cur := parent.Children[child]
 	if cur == nil {
@@ -44,7 +44,7 @@ func (tree *Tree[KEY, VALUE]) put(parent *Node[KEY, VALUE], child int, key KEY) 
 }
 
 // 获取到根节点后遍历
-func (tree *Tree[KEY, VALUE]) seekRoot(key KEY, cur *Node[KEY, VALUE]) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) seekRoot(key KEY, cur *Node[KEY, VALUE]) *Node[KEY, VALUE] {
 	if cur == nil {
 		return nil
 	}
@@ -59,7 +59,7 @@ func (tree *Tree[KEY, VALUE]) seekRoot(key KEY, cur *Node[KEY, VALUE]) *Node[KEY
 }
 
 // traverse
-func (tree *Tree[KEY, VALUE]) traverse(key KEY, cur *Node[KEY, VALUE], result *[]VALUE) {
+func (tree *Queue[KEY, VALUE]) traverse(key KEY, cur *Node[KEY, VALUE], result *[]VALUE) {
 	if cur == nil {
 		return
 	}
@@ -75,7 +75,7 @@ func (tree *Tree[KEY, VALUE]) traverse(key KEY, cur *Node[KEY, VALUE], result *[
 	}
 }
 
-func (tree *Tree[KEY, VALUE]) getfirst(key KEY, parent *Node[KEY, VALUE], child int, sel *Node[KEY, VALUE]) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) getfirst(key KEY, parent *Node[KEY, VALUE], child int, sel *Node[KEY, VALUE]) *Node[KEY, VALUE] {
 	cur := parent.Children[child]
 	if cur == nil {
 		return sel
@@ -91,7 +91,7 @@ func (tree *Tree[KEY, VALUE]) getfirst(key KEY, parent *Node[KEY, VALUE], child 
 	return tree.getfirst(key, cur, dir, sel)
 }
 
-func (tree *Tree[KEY, VALUE]) index(i int) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) index(i int) *Node[KEY, VALUE] {
 
 	cur := tree.getRoot()
 	var idx int = cur.Children[0].getSize()
@@ -111,7 +111,7 @@ func (tree *Tree[KEY, VALUE]) index(i int) *Node[KEY, VALUE] {
 
 }
 
-func (tree *Tree[KEY, VALUE]) removeIndex(parent *Node[KEY, VALUE], child, idx, i int) (target *VALUE) {
+func (tree *Queue[KEY, VALUE]) removeIndex(parent *Node[KEY, VALUE], child, idx, i int) (target *VALUE) {
 
 	// cur := tree.getRoot()
 	// var idx int = cur.Children[0].getSize()
@@ -153,7 +153,7 @@ func (tree *Tree[KEY, VALUE]) removeIndex(parent *Node[KEY, VALUE], child, idx, 
 
 }
 
-func (tree *Tree[KEY, VALUE]) removeLeft(key KEY, grandpa *Node[KEY, VALUE], child2, child1 int) (target *VALUE) {
+func (tree *Queue[KEY, VALUE]) removeLeft(key KEY, grandpa *Node[KEY, VALUE], child2, child1 int) (target *VALUE) {
 	parent := grandpa.Children[child2]
 	cur := parent.Children[child1]
 
@@ -211,7 +211,7 @@ func (tree *Tree[KEY, VALUE]) removeLeft(key KEY, grandpa *Node[KEY, VALUE], chi
 	return target
 }
 
-func (tree *Tree[KEY, VALUE]) neighboring(parent *Node[KEY, VALUE], child2, child1 int) (*Node[KEY, VALUE], bool) {
+func (tree *Queue[KEY, VALUE]) neighboring(parent *Node[KEY, VALUE], child2, child1 int) (*Node[KEY, VALUE], bool) {
 	cur := parent.Children[child2]
 	sub := cur.Children[child1]
 
@@ -243,7 +243,7 @@ func sizeRotateType[KEY, VALUE any](cur *Node[KEY, VALUE], child int) bool {
 	return llsize > lrsize
 }
 
-func (tree *Tree[KEY, VALUE]) rebalance(parent *Node[KEY, VALUE], child int) bool {
+func (tree *Queue[KEY, VALUE]) rebalance(parent *Node[KEY, VALUE], child int) bool {
 
 	node := parent.Children[child]
 	lsize, rsize := getSize(node.Children[0]), getSize(node.Children[1])
@@ -279,7 +279,7 @@ func (tree *Tree[KEY, VALUE]) rebalance(parent *Node[KEY, VALUE], child int) boo
 	return false
 }
 
-func (tree *Tree[KEY, VALUE]) trimLow(cur *Node[KEY, VALUE], key KEY) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) trimLow(cur *Node[KEY, VALUE], key KEY) *Node[KEY, VALUE] {
 
 	if cur == nil {
 		return nil
@@ -303,7 +303,7 @@ func (tree *Tree[KEY, VALUE]) trimLow(cur *Node[KEY, VALUE], key KEY) *Node[KEY,
 	return cur
 }
 
-func (tree *Tree[KEY, VALUE]) trimHigh(cur *Node[KEY, VALUE], key KEY) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) trimHigh(cur *Node[KEY, VALUE], key KEY) *Node[KEY, VALUE] {
 
 	if cur == nil {
 		return nil
@@ -327,7 +327,7 @@ func (tree *Tree[KEY, VALUE]) trimHigh(cur *Node[KEY, VALUE], key KEY) *Node[KEY
 	return cur
 }
 
-func (tree *Tree[KEY, VALUE]) seekRangeRoot(cur *Node[KEY, VALUE], low, high KEY) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) seekRangeRoot(cur *Node[KEY, VALUE], low, high KEY) *Node[KEY, VALUE] {
 
 	if cur == nil {
 		return nil
@@ -354,7 +354,7 @@ func (tree *Tree[KEY, VALUE]) seekRangeRoot(cur *Node[KEY, VALUE], low, high KEY
 	return tree.seekRangeRoot(cur.Children[dir], low, high)
 }
 
-func (tree *Tree[KEY, VALUE]) seekTrimIndexRoot(cur *Node[KEY, VALUE], idx, low, high int) (*Node[KEY, VALUE], int) {
+func (tree *Queue[KEY, VALUE]) seekTrimIndexRoot(cur *Node[KEY, VALUE], idx, low, high int) (*Node[KEY, VALUE], int) {
 
 	if idx > low && idx > high {
 		cur = cur.Children[0]
@@ -368,7 +368,7 @@ func (tree *Tree[KEY, VALUE]) seekTrimIndexRoot(cur *Node[KEY, VALUE], idx, low,
 	return cur, idx
 }
 
-func (tree *Tree[KEY, VALUE]) trimIndexLow(parent *Node[KEY, VALUE], child, idx int, low int) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) trimIndexLow(parent *Node[KEY, VALUE], child, idx int, low int) *Node[KEY, VALUE] {
 
 	cur := parent.Children[child]
 	if cur == nil {
@@ -398,7 +398,7 @@ func (tree *Tree[KEY, VALUE]) trimIndexLow(parent *Node[KEY, VALUE], child, idx 
 	return cur
 }
 
-func (tree *Tree[KEY, VALUE]) trimIndexHigh(parent *Node[KEY, VALUE], child, idx int, high int) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) trimIndexHigh(parent *Node[KEY, VALUE], child, idx int, high int) *Node[KEY, VALUE] {
 
 	cur := parent.Children[child]
 	if cur == nil {
@@ -429,7 +429,7 @@ func (tree *Tree[KEY, VALUE]) trimIndexHigh(parent *Node[KEY, VALUE], child, idx
 }
 
 // 收集低维度节点数据
-func (tree *Tree[KEY, VALUE]) removeCollectLows(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], low KEY) {
+func (tree *Queue[KEY, VALUE]) removeCollectLows(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], low KEY) {
 	if cur == nil {
 		// *collect = append(*collect, cur)
 		return
@@ -452,7 +452,7 @@ func (tree *Tree[KEY, VALUE]) removeCollectLows(collect *[]*Node[KEY, VALUE], cu
 	tree.removeCollectLows(collect, cur.Children[dir], low)
 }
 
-func (tree *Tree[KEY, VALUE]) removeCollectHighs(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], high KEY) {
+func (tree *Queue[KEY, VALUE]) removeCollectHighs(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], high KEY) {
 	if cur == nil {
 		// *collect = append(*collect, cur)
 		return
@@ -476,7 +476,7 @@ func (tree *Tree[KEY, VALUE]) removeCollectHighs(collect *[]*Node[KEY, VALUE], c
 }
 
 // megreThreshold 合并收集的范围节点
-func (tree *Tree[KEY, VALUE]) megreThreshold(l []*Node[KEY, VALUE], idx int, t int) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) megreThreshold(l []*Node[KEY, VALUE], idx int, t int) *Node[KEY, VALUE] {
 	if idx >= len(l) {
 		return nil
 	}
@@ -487,7 +487,7 @@ func (tree *Tree[KEY, VALUE]) megreThreshold(l []*Node[KEY, VALUE], idx int, t i
 }
 
 // leftMegreRight 左边值集合 合并 右值集合
-func (tree *Tree[KEY, VALUE]) leftMegreRight(parent *Node[KEY, VALUE], right *Node[KEY, VALUE]) {
+func (tree *Queue[KEY, VALUE]) leftMegreRight(parent *Node[KEY, VALUE], right *Node[KEY, VALUE]) {
 	left := parent.Children[1]
 	if left.Children[1] == nil {
 		left.Children[1] = right
@@ -500,7 +500,7 @@ func (tree *Tree[KEY, VALUE]) leftMegreRight(parent *Node[KEY, VALUE], right *No
 	tree.rebalance(parent, 1)
 }
 
-func (tree *Tree[KEY, VALUE]) removeCollectIndexLows(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], idx int, low int) {
+func (tree *Queue[KEY, VALUE]) removeCollectIndexLows(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], idx int, low int) {
 
 	if idx < low {
 		*collect = append(*collect, cur)
@@ -519,7 +519,7 @@ func (tree *Tree[KEY, VALUE]) removeCollectIndexLows(collect *[]*Node[KEY, VALUE
 
 }
 
-func (tree *Tree[KEY, VALUE]) removeCollectIndexHighs(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], idx int, high int) {
+func (tree *Queue[KEY, VALUE]) removeCollectIndexHighs(collect *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], idx int, high int) {
 
 	if idx > high {
 		*collect = append(*collect, cur)
@@ -539,7 +539,7 @@ func (tree *Tree[KEY, VALUE]) removeCollectIndexHighs(collect *[]*Node[KEY, VALU
 
 }
 
-func (tree *Tree[KEY, VALUE]) split(left, right *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], key KEY) {
+func (tree *Queue[KEY, VALUE]) split(left, right *[]*Node[KEY, VALUE], cur *Node[KEY, VALUE], key KEY) {
 	if cur == nil {
 		return
 	}
@@ -558,7 +558,7 @@ func (tree *Tree[KEY, VALUE]) split(left, right *[]*Node[KEY, VALUE], cur *Node[
 	}
 }
 
-func (tree *Tree[KEY, VALUE]) check() (result string) {
+func (tree *Queue[KEY, VALUE]) check() (result string) {
 	if errorNode := tree.checkSizeTree(tree.getRoot()); errorNode != nil {
 		log.Println(tree.view())
 		log.Println(errorNode.view())
@@ -567,7 +567,7 @@ func (tree *Tree[KEY, VALUE]) check() (result string) {
 	return
 }
 
-func (tree *Tree[KEY, VALUE]) view() (result string) {
+func (tree *Queue[KEY, VALUE]) view() (result string) {
 	result = "\n"
 	if tree.getRoot() == nil {
 		result += "└── nil"
@@ -578,7 +578,7 @@ func (tree *Tree[KEY, VALUE]) view() (result string) {
 	return
 }
 
-func (tree *Tree[KEY, VALUE]) viewEx(taregt *Node[KEY, VALUE]) (result string) {
+func (tree *Queue[KEY, VALUE]) viewEx(taregt *Node[KEY, VALUE]) (result string) {
 	result = "\n"
 	if tree.getRoot() == nil {
 		result += "└── nil"

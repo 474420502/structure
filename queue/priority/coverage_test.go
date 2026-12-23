@@ -184,23 +184,6 @@ func TestPriorityIterators(t *testing.T) {
 	}
 }
 
-func TestPrioritySliceAccessors(t *testing.T) {
-	s := &Slice[int]{key: 7, value: "v"}
-	if s.Key() != 7 {
-		t.Fatalf("Key = %d want 7", s.Key())
-	}
-	if s.Value() != "v" {
-		t.Fatalf("Value = %v want v", s.Value())
-	}
-	s.SetValue("w")
-	if s.Value() != "w" {
-		t.Fatalf("Value after SetValue = %v want w", s.Value())
-	}
-	if s.String() != "(7,w)" {
-		t.Fatalf("String = %q want (7,w)", s.String())
-	}
-}
-
 func TestPriorityRandomizedAgainstMultiset(t *testing.T) {
 	random := rand.New(rand.NewSource(99))
 	q := New[int, int](compare.Any[int])

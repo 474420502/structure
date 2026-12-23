@@ -10,7 +10,7 @@ import (
 	"github.com/474420502/structure/list/linked_list"
 	"github.com/474420502/structure/map/hashmap"
 	"github.com/474420502/structure/map/linkedhashmap"
-	arrayqueue "github.com/474420502/structure/queue/linkedarray"
+	arrayqueue "github.com/474420502/structure/queue/array"
 	listqueue "github.com/474420502/structure/queue/list"
 	"github.com/474420502/structure/set/hashset"
 	stackarray "github.com/474420502/structure/stack/array"

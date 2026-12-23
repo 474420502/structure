@@ -6,7 +6,7 @@ import (
 	"github.com/474420502/structure/compare"
 )
 
-type Tree[KEY, VALUE any] struct {
+type Queue[KEY, VALUE any] struct {
 	Center *Node[KEY, VALUE]
 
 	Left  *Node[KEY, VALUE]
@@ -30,13 +30,13 @@ func Of[K any](cmp compare.Compare[K]) Factory[K] {
 }
 
 // New builds a container whose value type is V.
-func (f Factory[K]) New[V any]() *Tree[K, V] {
+func (f Factory[K]) New[V any]() *Queue[K, V] {
 	return New[K, V](f.cmp)
 }
 
-func New[KEY, VALUE any](Compare compare.Compare[KEY]) *Tree[KEY, VALUE] {
+func New[KEY, VALUE any](Compare compare.Compare[KEY]) *Queue[KEY, VALUE] {
 
-	tree := &Tree[KEY, VALUE]{
+	tree := &Queue[KEY, VALUE]{
 		Center:  &Node[KEY, VALUE]{Size: 0},
 		Compare: Compare,
 	}
@@ -46,7 +46,7 @@ func New[KEY, VALUE any](Compare compare.Compare[KEY]) *Tree[KEY, VALUE] {
 }
 
 // InsertIfAbsent inserts a value only when the key does not exist.
-func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
+func (tree *Queue[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
 	if _, ok := tree.Get(key); ok {
 		return false
 	}
@@ -57,7 +57,7 @@ func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
 
 // PutDuplicate inserts another entry for key. Priority supports duplicate keys;
 // use InsertIfAbsent or Upsert for unique-key semantics.
-func (tree *Tree[KEY, VALUE]) PutDuplicate(key KEY, value VALUE) bool {
+func (tree *Queue[KEY, VALUE]) PutDuplicate(key KEY, value VALUE) bool {
 	target, isExists := tree.put(tree.Center, 1, key)
 	if isExists == 1 {
 		return false
@@ -67,7 +67,7 @@ func (tree *Tree[KEY, VALUE]) PutDuplicate(key KEY, value VALUE) bool {
 }
 
 // Upsert sets the first matching value and reports whether an existing value was replaced.
-func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
+func (tree *Queue[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 	if cur := tree.getfirst(key, tree.Center, 1, nil); cur != nil {
 		cur.Value = value
 		return true
@@ -76,7 +76,7 @@ func (tree *Tree[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
 	return false
 }
 
-func (tree *Tree[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
+func (tree *Queue[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 	cur := tree.getfirst(key, tree.Center, 1, nil)
 	if cur == nil {
 		return tree.zero, false
@@ -86,7 +86,7 @@ func (tree *Tree[KEY, VALUE]) Get(key KEY) (VALUE, bool) {
 }
 
 // Gets get the key all values. contains the same key
-func (tree *Tree[KEY, VALUE]) Gets(key KEY) (result []VALUE) {
+func (tree *Queue[KEY, VALUE]) Gets(key KEY) (result []VALUE) {
 	cur := tree.seekRoot(key, tree.getRoot())
 	if cur == nil {
 		return
@@ -95,7 +95,7 @@ func (tree *Tree[KEY, VALUE]) Gets(key KEY) (result []VALUE) {
 	return result
 }
 
-func (tree *Tree[KEY, VALUE]) Index(idx int) VALUE {
+func (tree *Queue[KEY, VALUE]) Index(idx int) VALUE {
 
 	defer func() {
 		if err := recover(); err != nil {
@@ -110,7 +110,7 @@ func (tree *Tree[KEY, VALUE]) Index(idx int) VALUE {
 }
 
 // Delete removes a key and returns the previous value when present.
-func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
+func (tree *Queue[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
 	target := tree.removeLeft(key, tree.Center, 0, 1)
 	if target != nil {
 		return *target, true
@@ -119,7 +119,7 @@ func (tree *Tree[KEY, VALUE]) Delete(key KEY) (VALUE, bool) {
 }
 
 // RemoveIndex remove key value by index and return value that be removed
-func (tree *Tree[KEY, VALUE]) RemoveIndex(index int) VALUE {
+func (tree *Queue[KEY, VALUE]) RemoveIndex(index int) VALUE {
 	defer func() {
 		if err := recover(); err != nil {
 			log.Panicf("%v size: %d index: %d", errOutOfIndex, tree.Len()+1, index)
@@ -135,7 +135,7 @@ func (tree *Tree[KEY, VALUE]) RemoveIndex(index int) VALUE {
 	return *tree.removeIndex(cur, 1, idx, index)
 }
 
-func (tree *Tree[KEY, VALUE]) PopHead() (VALUE, bool) {
+func (tree *Queue[KEY, VALUE]) PopHead() (VALUE, bool) {
 	if tree.Len() == 0 {
 		return tree.zero, false
 	}
@@ -158,7 +158,7 @@ func (tree *Tree[KEY, VALUE]) PopHead() (VALUE, bool) {
 	return cur.Value, true
 }
 
-func (tree *Tree[KEY, VALUE]) PopTail() (VALUE, bool) {
+func (tree *Queue[KEY, VALUE]) PopTail() (VALUE, bool) {
 	if tree.Len() == 0 {
 		return tree.zero, false
 	}
@@ -176,16 +176,16 @@ func (tree *Tree[KEY, VALUE]) PopTail() (VALUE, bool) {
 	return cur.Value, true
 }
 
-func (tree *Tree[KEY, VALUE]) Clear() {
+func (tree *Queue[KEY, VALUE]) Clear() {
 	tree.Center.Children[1] = nil
 }
 
 // Len returns the number of elements.
-func (tree *Tree[KEY, VALUE]) Len() int {
+func (tree *Queue[KEY, VALUE]) Len() int {
 	return getSize(tree.getRoot())
 }
 
-func (tree *Tree[KEY, VALUE]) Traverse(every func(KEY, VALUE) bool) {
+func (tree *Queue[KEY, VALUE]) Traverse(every func(KEY, VALUE) bool) {
 
 	var traverse func(cur *Node[KEY, VALUE]) bool
 	traverse = func(cur *Node[KEY, VALUE]) bool {
@@ -206,7 +206,7 @@ func (tree *Tree[KEY, VALUE]) Traverse(every func(KEY, VALUE) bool) {
 	traverse(tree.getRoot())
 }
 
-func (tree *Tree[KEY, VALUE]) Values() []VALUE {
+func (tree *Queue[KEY, VALUE]) Values() []VALUE {
 	if tree.Center.Children[1] == nil {
 		return nil
 	}
@@ -218,6 +218,6 @@ func (tree *Tree[KEY, VALUE]) Values() []VALUE {
 	return result
 }
 
-func (tree *Tree[KEY, VALUE]) Iterator() *Iterator[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) Iterator() *Iterator[KEY, VALUE] {
 	return newIterator(tree)
 }

@@ -24,7 +24,7 @@ func TestCasePut(t *testing.T) {
 		panic("cap error")
 	}
 
-	if q.Front() != 0 && q.Front() != q.Index(0) {
+	if front, ok := q.Front(); !ok || (front != 0 && front != q.Index(0)) {
 		panic("check error")
 	}
 	// log.Println(q.Values(), "cap:", q.cap, cap(q.data))
@@ -58,7 +58,7 @@ func TestCasePop(t *testing.T) {
 		return true
 	})
 
-	if q.Front() == 0 {
+	if front, ok := q.Front(); !ok || front == 0 {
 		panic("check")
 	}
 
@@ -137,11 +137,11 @@ func TestForce(t *testing.T) {
 				queue2.PushFront(v)
 			}
 
-			if queue1.Front() != queue2.Front().Value {
-				panic(fmt.Errorf("%d,%d", queue1.Front(), queue2.Front().Value))
+			if front, ok := queue1.Front(); !ok || front != queue2.Front().Value {
+				panic(fmt.Errorf("%v,%v", front, queue2.Front().Value))
 			}
 
-			if queue1.Back() != queue2.Back().Value {
+			if back, ok := queue1.Back(); !ok || back != queue2.Back().Value {
 				panic("")
 			}
 
@@ -181,7 +181,7 @@ func TestForce(t *testing.T) {
 			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					back := queue2.Back()
-					if queue1.PopBack() != back.Value {
+					if v, ok := queue1.PopBack(); !ok || v != back.Value {
 						panic("")
 					}
 					queue2.Remove(back)
@@ -210,7 +210,7 @@ func TestForce(t *testing.T) {
 			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					front := queue2.Front()
-					if front.Value != queue1.PopFront() {
+					if v, ok := queue1.PopFront(); !ok || front.Value != v {
 						panic("")
 					}
 					queue2.Remove(front)
@@ -238,11 +238,11 @@ func TestForce(t *testing.T) {
 			e = e.Next()
 		}
 
-		if queue1.Front() != queue2.Front().Value {
-			panic(fmt.Errorf("%d,%d", queue1.Front(), queue2.Front().Value))
+		if front, ok := queue1.Front(); !ok || front != queue2.Front().Value {
+			panic(fmt.Errorf("%v,%v", front, queue2.Front().Value))
 		}
 
-		if queue1.Back() != queue2.Back().Value {
+		if back, ok := queue1.Back(); !ok || back != queue2.Back().Value {
 			panic("")
 		}
 
@@ -250,5 +250,21 @@ func TestForce(t *testing.T) {
 			panic("")
 		}
 
+	}
+}
+
+func TestEmptyAccessors(t *testing.T) {
+	q := New[int]()
+	if _, ok := q.Front(); ok {
+		t.Fatal("Front should report false on an empty queue")
+	}
+	if _, ok := q.Back(); ok {
+		t.Fatal("Back should report false on an empty queue")
+	}
+	if _, ok := q.PopFront(); ok {
+		t.Fatal("PopFront should report false on an empty queue")
+	}
+	if _, ok := q.PopBack(); ok {
+		t.Fatal("PopBack should report false on an empty queue")
 	}
 }

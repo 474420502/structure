@@ -1,4 +1,4 @@
-package lastack
+package listarraystack
 
 import "iter"
 

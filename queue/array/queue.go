@@ -79,7 +79,7 @@ func (queue *ArrayQueue[T]) PushFront(value T) {
 	queue.size++
 }
 
-func (queue *ArrayQueue[T]) Index(idx int64) interface{} {
+func (queue *ArrayQueue[T]) Index(idx int64) T {
 	if idx < queue.size {
 		idx = queue.start + idx
 		if idx >= queue.cap {
@@ -92,16 +92,24 @@ func (queue *ArrayQueue[T]) Index(idx int64) interface{} {
 	panic(fmt.Errorf("out of size(%d): %d", queue.size, idx))
 }
 
-func (queue *ArrayQueue[T]) Front() interface{} {
-	return queue.data[queue.start]
+func (queue *ArrayQueue[T]) Front() (T, bool) {
+	var zero T
+	if queue.size == 0 {
+		return zero, false
+	}
+	return queue.data[queue.start], true
 }
 
-func (queue *ArrayQueue[T]) Back() interface{} {
+func (queue *ArrayQueue[T]) Back() (T, bool) {
+	var zero T
+	if queue.size == 0 {
+		return zero, false
+	}
 	idx := queue.end - 1
 	if idx < 0 {
 		idx = queue.cap - 1
 	}
-	return queue.data[idx]
+	return queue.data[idx], true
 }
 
 // Len returns the number of stored elements as an int. It is the preferred
@@ -110,9 +118,10 @@ func (queue *ArrayQueue[T]) Len() int {
 	return int(queue.size)
 }
 
-func (queue *ArrayQueue[T]) PopBack() interface{} {
+func (queue *ArrayQueue[T]) PopBack() (T, bool) {
+	var zero T
 	if queue.size == 0 {
-		return nil
+		return zero, false
 	}
 
 	if queue.end == 0 {
@@ -125,12 +134,13 @@ func (queue *ArrayQueue[T]) PopBack() interface{} {
 	queue.size--
 
 	queue.slimming()
-	return tail
+	return tail, true
 }
 
-func (queue *ArrayQueue[T]) PopFront() interface{} {
+func (queue *ArrayQueue[T]) PopFront() (T, bool) {
+	var zero T
 	if queue.size == 0 {
-		return nil
+		return zero, false
 	}
 	head := queue.data[queue.start]
 	queue.start++
@@ -140,7 +150,7 @@ func (queue *ArrayQueue[T]) PopFront() interface{} {
 	}
 
 	queue.slimming()
-	return head
+	return head, true
 }
 
 func (queue *ArrayQueue[T]) Traverse(do func(idx int64, value T) bool) {

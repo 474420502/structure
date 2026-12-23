@@ -4,27 +4,27 @@ import (
 	"github.com/474420502/structure/compare"
 )
 
-// Tree the struct of heap with array
-type Tree[T any] struct {
+// Heap the struct of heap with array
+type Heap[T any] struct {
 	size     int
 	elements []T
 	compare  compare.Compare[T]
 }
 
 // New create a  object of heap
-func New[T any](Compare compare.Compare[T]) *Tree[T] {
-	h := &Tree[T]{compare: Compare}
+func New[T any](Compare compare.Compare[T]) *Heap[T] {
+	h := &Heap[T]{compare: Compare}
 	h.elements = make([]T, 16)
 	return h
 }
 
 // Len returns the number of stored elements as an int. It is the preferred
 // cross-package size accessor for new code.
-func (h *Tree[T]) Len() int {
+func (h *Heap[T]) Len() int {
 	return h.size
 }
 
-func (h *Tree[T]) grow() {
+func (h *Heap[T]) grow() {
 	ecap := len(h.elements)
 	if h.size >= ecap {
 		ecap = ecap << 1
@@ -35,23 +35,23 @@ func (h *Tree[T]) grow() {
 }
 
 // Empty if heap size is zero, return true. else false
-func (h *Tree[T]) Empty() bool {
+func (h *Heap[T]) Empty() bool {
 	return h.size < 1
 }
 
 // Clear clear all node, but not release memory
-func (h *Tree[T]) Clear() {
+func (h *Heap[T]) Clear() {
 	h.size = 0
 }
 
 // Reset clear all node and release memory
-func (h *Tree[T]) Reset() {
+func (h *Heap[T]) Reset() {
 	h.size = 0
 	h.elements = make([]T, 16)
 }
 
 // Top return the top of heap
-func (h *Tree[T]) Top() (result T, ok bool) {
+func (h *Heap[T]) Top() (result T, ok bool) {
 	if h.size != 0 {
 		result = h.elements[0]
 		ok = true
@@ -62,7 +62,7 @@ func (h *Tree[T]) Top() (result T, ok bool) {
 }
 
 // Push pushes value into the heap
-func (h *Tree[T]) Push(v T) {
+func (h *Heap[T]) Push(v T) {
 
 	h.grow()
 
@@ -82,7 +82,7 @@ func (h *Tree[T]) Push(v T) {
 	h.elements[curidx] = v
 }
 
-func (h *Tree[T]) slimming() {
+func (h *Heap[T]) slimming() {
 
 	elen := len(h.elements)
 	if elen >= 32 {
@@ -98,7 +98,7 @@ func (h *Tree[T]) slimming() {
 }
 
 // Pop pop value from heap
-func (h *Tree[T]) Pop() (result T, ok bool) {
+func (h *Heap[T]) Pop() (result T, ok bool) {
 
 	if h.size == 0 {
 		ok = false

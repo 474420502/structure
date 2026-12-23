@@ -24,7 +24,7 @@ Every ordered map, hash map, ordered map, and key/value set exposes:
 Duplicate-aware containers add `PutDuplicate`:
 
 - `tree/avls.Tree.PutDuplicate(key, value) bool`
-- `queue/priority.Tree.PutDuplicate(key, value) bool`
+- `queue/priority.Queue.PutDuplicate(key, value) bool`
 - `tree/skiplist.SkipList.PutDuplicate(key, value, callback) bool`
 - `tree/treelist.Tree.PutDuplicate(key, value, callback) bool`
 
@@ -32,9 +32,10 @@ Duplicate-aware containers add `PutDuplicate`:
 
 - `set/hashset`: `Add(items ...T)`, `Remove(items ...T)`, `Contains`, `Len`,
   `All`.
-- `set/treeset`: key/value ordered set. It uses the key/value contract above
-  and adds `Add`, `Contains`, and set operations (`Union`, `Intersection`,
-  `Difference`).
+- `set/treeset`: `Set[T]` is an ordered set of unique keys (`Add`, `Delete`,
+  `Contains`, `Len`, `All`, `Union`/`Intersection`/`Difference`, iterator).
+  `Tree[K, V]` remains a key/value ordered container using the key/value
+  contract above.
 - Lists: `Push`, `PushFront`, `PushBack`, `PopFront`, `PopBack`, `Len`,
   `All`, and iterators.
 - Stacks: `Push`, `Pop`, `Top`/`Peek`, `Len`, `All`.
@@ -91,7 +92,7 @@ positioning plus an exact-match boolean.
 - ordered containers: `tree/avl`, `tree/avls`, `tree/btree`, `tree/indextree`,
   `tree/rbtree`, `tree/skiplist`, `tree/treelist`
 - sets: `set/hashset`, `set/treeset`
-- queues: `queue/priority`, `queue/linkedarray`, `queue/list`
+- queues: `queue/priority`, `queue/array`, `queue/list`
 - sequences: `list/array_list`, `list/linked_list`, `stack/array`,
   `stack/list`, `stack/listarray`
 - `tree/heap`

@@ -1,10 +1,10 @@
-# linkedarray queue
+# array queue
 
 ```go
-import "github.com/474420502/structure/queue/linkedarray"
+import "github.com/474420502/structure/queue/array"
 ```
 
-`queue/linkedarray` implements a generic double-ended queue on top of a circular array buffer.
+`queue/array` implements a generic double-ended queue on top of a circular array buffer.
 
 ## Features
 
@@ -19,11 +19,11 @@ import "github.com/474420502/structure/queue/linkedarray"
 - `New[T any]() *ArrayQueue[T]`
 - `PushFront(value T)`
 - `PushBack(value T)`
-- `PopFront() interface{}`
-- `PopBack() interface{}`
-- `Front() interface{}`
-- `Back() interface{}`
-- `Index(idx int64) interface{}`
+- `PopFront() (T, bool)`
+- `PopBack() (T, bool)`
+- `Front() (T, bool)`
+- `Back() (T, bool)`
+- `Index(idx int64) T`
 - `Len() int`
 - `Traverse(func(idx int64, value T) bool)`
 - `Values() []T`
@@ -31,7 +31,7 @@ import "github.com/474420502/structure/queue/linkedarray"
 ## Notes
 
 - This package behaves as a deque rather than a strict FIFO queue.
-- The public read/pop accessors currently return `interface{}` even though the container itself is generic.
+- `Front`, `Back`, `PopFront`, and `PopBack` report `false` on an empty deque; `Index` panics when out of range.
 - The implementation is intended for single-threaded use.
 
 ## Validation

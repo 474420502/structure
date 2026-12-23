@@ -1,24 +1,35 @@
-// Package structure is the entry point for the repository's comparator-based
-// containers.
+// Package structure is the entry point for the repository's containers.
 //
-// Bind a comparator to fix the key type, then choose the concrete structure and
-// its value type with a generic method:
+// Comparator-based containers are built from a bound comparator:
 //
 //	tree := structure.Of(compare.Any[int]).RBTree[string]()
+//	list := structure.Of(compare.Any[int]).ArrayList()
 //
-// Hash containers, sequences and stacks do not take a comparator; import their
-// packages directly (map/hashmap, map/linkedhashmap, set/hashset, list/*,
-// stack/*, queue/linkedarray, queue/list, tree/heap).
+// Comparator-free containers use package-level constructors:
+//
+//	set := structure.HashSet[int]()
+//	q := structure.ArrayQueue[int]()
 package structure
 
 import (
 	"github.com/474420502/structure/compare"
+	"github.com/474420502/structure/list/array_list"
+	"github.com/474420502/structure/list/linked_list"
+	"github.com/474420502/structure/map/hashmap"
+	"github.com/474420502/structure/map/linkedhashmap"
 	"github.com/474420502/structure/map/orderedmap"
+	arrayqueue "github.com/474420502/structure/queue/array"
+	listqueue "github.com/474420502/structure/queue/list"
 	"github.com/474420502/structure/queue/priority"
+	"github.com/474420502/structure/set/hashset"
 	"github.com/474420502/structure/set/treeset"
+	arraystack "github.com/474420502/structure/stack/array"
+	liststack "github.com/474420502/structure/stack/list"
+	listarraystack "github.com/474420502/structure/stack/listarray"
 	"github.com/474420502/structure/tree/avl"
 	"github.com/474420502/structure/tree/avls"
 	"github.com/474420502/structure/tree/btree"
+	"github.com/474420502/structure/tree/heap"
 	"github.com/474420502/structure/tree/indextree"
 	"github.com/474420502/structure/tree/rbtree"
 	"github.com/474420502/structure/tree/skiplist"
@@ -26,10 +37,10 @@ import (
 )
 
 // Factory binds a comparator to its key type. Choose the target structure and
-// the value type with the Factory methods.
+// its element type with the Factory methods.
 type Factory[K any] struct{ cmp compare.Compare[K] }
 
-// Of binds cmp and fixes the key type K.
+// Of binds cmp and fixes the key or element type K.
 func Of[K any](cmp compare.Compare[K]) Factory[K] {
 	return Factory[K]{cmp: cmp}
 }
@@ -64,8 +75,11 @@ func (f Factory[K]) IndexTree[V any]() *indextree.Tree[K, V] {
 // TreeSet builds an ordered set-shaped tree.
 func (f Factory[K]) TreeSet[V any]() *treeset.Tree[K, V] { return treeset.New[K, V](f.cmp) }
 
+// Set builds an ordered set of unique keys.
+func (f Factory[K]) Set() *treeset.Set[K] { return treeset.NewSet[K](f.cmp) }
+
 // Priority builds an ordered priority queue that keeps duplicate keys.
-func (f Factory[K]) Priority[V any]() *priority.Tree[K, V] {
+func (f Factory[K]) Priority[V any]() *priority.Queue[K, V] {
 	return priority.New[K, V](f.cmp)
 }
 
@@ -73,3 +87,46 @@ func (f Factory[K]) Priority[V any]() *priority.Tree[K, V] {
 func (f Factory[K]) OrderedMap[V any]() *orderedmap.OrderedMap[K, V] {
 	return orderedmap.New[K, V](f.cmp)
 }
+
+// ArrayList builds a dynamic array list ordered by the bound comparator.
+func (f Factory[K]) ArrayList() *arraylist.ArrayList[K] {
+	return arraylist.New[K](f.cmp)
+}
+
+// LinkedList builds a doubly linked list ordered by the bound comparator.
+func (f Factory[K]) LinkedList() *linkedlist.LinkedList[K] {
+	return linkedlist.New[K](f.cmp)
+}
+
+// Heap builds a binary heap ordered by the bound comparator.
+func (f Factory[K]) Heap() *heap.Heap[K] { return heap.New[K](f.cmp) }
+
+// HashMap builds an unordered hash map.
+func HashMap[K comparable, V any]() *hashmap.HashMap[K, V] {
+	return hashmap.New[K, V]()
+}
+
+// LinkedHashMap builds an insertion-ordered hash map.
+func LinkedHashMap[K comparable, V any]() *linkedhashmap.LinkedHashmap[K, V] {
+	return linkedhashmap.New[K, V]()
+}
+
+// HashSet builds an unordered hash set.
+func HashSet[T comparable]() *hashset.HashSet[T] {
+	return hashset.New[T]()
+}
+
+// ArrayStack builds a slice-backed stack.
+func ArrayStack[T any]() *arraystack.Stack[T] { return arraystack.New[T]() }
+
+// ListStack builds a linked-list stack.
+func ListStack[T any]() *liststack.Stack[T] { return liststack.New[T]() }
+
+// ListArrayStack builds a segmented stack backed by linked array blocks.
+func ListArrayStack[T any]() *listarraystack.Stack[T] { return listarraystack.New[T]() }
+
+// ArrayQueue builds a circular-array deque.
+func ArrayQueue[T any]() *arrayqueue.ArrayQueue[T] { return arrayqueue.New[T]() }
+
+// ListQueue builds a linked-list deque.
+func ListQueue[T any]() *listqueue.ListQueue[T] { return listqueue.New[T]() }

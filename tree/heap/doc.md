@@ -15,7 +15,7 @@ import "github.com/474420502/structure/tree/heap"
 
 ## API Snapshot
 
-- `New[T any](comp compare.Compare[T]) *Tree[T]`
+- `New[T any](comp compare.Compare[T]) *Heap[T]`
 - `Push(v T)`
 - `Top() (T, bool)`
 - `Pop() (T, bool)`

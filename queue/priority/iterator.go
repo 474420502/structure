@@ -6,7 +6,7 @@ const iteratorStackSize = 64
 
 // Iterator tree iterator
 type Iterator[KEY, VALUE any] struct {
-	tree *Tree[KEY, VALUE]
+	tree *Queue[KEY, VALUE]
 
 	cur *Node[KEY, VALUE]
 

@@ -42,7 +42,7 @@ type Graph struct {
 	countCost   CountCost
 	countWeight CountWeight
 
-	openHeap *heap.Tree[*Tile]
+	openHeap *heap.Heap[*Tile]
 }
 
 // Point point x y

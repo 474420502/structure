@@ -2,7 +2,7 @@ package priority
 
 import "fmt"
 
-func newIterator[KEY, VALUE any](tree *Tree[KEY, VALUE]) *Iterator[KEY, VALUE] {
+func newIterator[KEY, VALUE any](tree *Queue[KEY, VALUE]) *Iterator[KEY, VALUE] {
 	return &Iterator[KEY, VALUE]{
 		tree: tree,
 		idx:  -1,

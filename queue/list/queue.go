@@ -21,13 +21,29 @@ func (lq *ListQueue[T]) Len() int {
 	return int(lq.size)
 }
 
-func (lq *ListQueue[T]) Front() *Element[T] {
-	return lq.head
+// Front returns the value at the front of the deque.
+func (lq *ListQueue[T]) Front() (T, bool) {
+	var zero T
+	if lq.head == nil {
+		return zero, false
+	}
+	return lq.head.value, true
 }
 
-func (lq *ListQueue[T]) Back() *Element[T] {
-	return lq.tail
+// Back returns the value at the back of the deque.
+func (lq *ListQueue[T]) Back() (T, bool) {
+	var zero T
+	if lq.tail == nil {
+		return zero, false
+	}
+	return lq.tail.value, true
 }
+
+// FrontElement returns the front node handle, or nil when the deque is empty.
+func (lq *ListQueue[T]) FrontElement() *Element[T] { return lq.head }
+
+// BackElement returns the back node handle, or nil when the deque is empty.
+func (lq *ListQueue[T]) BackElement() *Element[T] { return lq.tail }
 
 func (lq *ListQueue[T]) PushBack(value T) {
 	e := &Element[T]{value: value}
@@ -59,10 +75,10 @@ func (lq *ListQueue[T]) PushFront(value T) {
 
 }
 
-func (lq *ListQueue[T]) PopBack() interface{} {
-
+func (lq *ListQueue[T]) PopBack() (T, bool) {
+	var zero T
 	if lq.size == 0 {
-		return nil
+		return zero, false
 	}
 
 	lq.size--
@@ -70,7 +86,7 @@ func (lq *ListQueue[T]) PopBack() interface{} {
 		p := lq.tail
 		lq.head = nil
 		lq.tail = nil
-		return p.value
+		return p.value, true
 	}
 
 	p := lq.tail
@@ -81,13 +97,13 @@ func (lq *ListQueue[T]) PopBack() interface{} {
 
 	lq.tail = prev
 
-	return p.value
+	return p.value, true
 }
 
-func (lq *ListQueue[T]) PopFront() interface{} {
-
+func (lq *ListQueue[T]) PopFront() (T, bool) {
+	var zero T
 	if lq.size == 0 {
-		return nil
+		return zero, false
 	}
 
 	lq.size--
@@ -95,7 +111,7 @@ func (lq *ListQueue[T]) PopFront() interface{} {
 		p := lq.head
 		lq.head = nil
 		lq.tail = nil
-		return p.value
+		return p.value, true
 	}
 
 	p := lq.head
@@ -106,5 +122,5 @@ func (lq *ListQueue[T]) PopFront() interface{} {
 
 	lq.head = next
 
-	return p.value
+	return p.value, true
 }

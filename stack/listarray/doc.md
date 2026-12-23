@@ -1,7 +1,7 @@
 # stack listarray
 
 ```go
-import lastack "github.com/474420502/structure/stack/listarray"
+import listarraystack "github.com/474420502/structure/stack/listarray"
 ```
 
 `stack/listarray` provides a generic LIFO stack built from linked array blocks.
@@ -31,7 +31,7 @@ import lastack "github.com/474420502/structure/stack/listarray"
 
 - This implementation is a hybrid between linked storage and array storage.
 - `NewWithCap` controls the initial block size and can reduce early allocations.
-- Example usage is available at [../../example/lastack/main.go](../../example/lastack/main.go).
+- Example usage is available at [../../example/listarraystack/main.go](../../example/listarraystack/main.go).
 
 ## Validation
 

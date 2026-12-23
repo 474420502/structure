@@ -2,7 +2,7 @@ package heap
 
 import "fmt"
 
-func (tree *Tree[T]) outputfordebug(idx int, prefix string, isTail bool, str *string) {
+func (tree *Heap[T]) outputfordebug(idx int, prefix string, isTail bool, str *string) {
 
 	ridx := idx<<1 + 2
 	if ridx < tree.size {
@@ -36,7 +36,7 @@ func (tree *Tree[T]) outputfordebug(idx int, prefix string, isTail bool, str *st
 	}
 }
 
-func (tree *Tree[T]) debugString() string {
+func (tree *Heap[T]) debugString() string {
 	str := "Heap\n"
 	if tree.size == 0 {
 		return str + "nil"

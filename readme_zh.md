@@ -39,28 +39,27 @@ Go 1.27 及以上。库使用 Go 1.27 引入的泛型方法来实现 `Of(cmp).Ne
 - `New[K, V](cmp)`：显式书写两个类型参数。
 - `Of(cmp).New[V]()`：先用比较器绑定键类型 `K`，再用方法类型参数选择 `V`。这是 Go 1.27 泛型方法带来的写法。
 
-仓库根包是门面，把基于比较器的容器集中在一个入口：
+仓库根包是门面，把所有容器集中在同一个入口：
 
 ```go
 import "github.com/474420502/structure"
 
+// 比较器驱动
 rb := structure.Of(compare.Any[int]).RBTree[string]()
-bt := structure.Of(compare.Any[int]).BTree[int]()
+al := structure.Of(compare.Any[int]).ArrayList()
+hp := structure.Of(compare.Any[int]).Heap()
+
+// 无需比较器
+hm := structure.HashMap[string, int]()
+set := structure.HashSet[int]()
+q := structure.ArrayQueue[int]()
 ```
 
-只导入单个包时，也可以继续用各包构造器：
-
-```go
-rb := rbtree.Of(compare.Any[int]).New[string]()
-rb = rbtree.New[int, string](compare.Any[int]) // 显式写法
-```
-
-门面提供 `AVL`、`AVLS`、`BTree`、`RBTree`、`SkipList`、`TreeList`、
-`IndexTree`、`TreeSet`、`Priority`、`OrderedMap`；各包同样提供 `Of` 工厂。
-
-哈希容器不使用比较器，写作 `hashmap.New[K, V]()`、
-`linkedhashmap.New[K, V]()`、`hashset.New[T]()`。单类型容器
-（`list/*`、`stack/*`、`queue/*`、`tree/heap`）直接推断类型参数。
+`Of` 工厂提供 `AVL`、`AVLS`、`BTree`、`RBTree`、`SkipList`、`TreeList`、
+`IndexTree`、`TreeSet`、`Set`、`Priority`、`OrderedMap`、`ArrayList`、`LinkedList`、
+`Heap`。包级构造器覆盖 `HashMap`、`LinkedHashMap`、`HashSet`、`ArrayStack`、
+`ListStack`、`ListArrayStack`、`ArrayQueue`、`ListQueue`。各包同样提供对应
+构造器与自己的 `Of` 工厂。
 
 ## 迭代
 
@@ -103,7 +102,7 @@ for k := range tree.All() {
 
 | 包 | 说明 | 文档 | 示例 |
 |----|------|------|------|
-| `queue/linkedarray` | 环形数组双端队列，支持头尾进出、按序号访问、遍历 | [doc](./queue/linkedarray/doc.md) | - |
+| `queue/array` | 环形数组双端队列，支持头尾进出、按序号访问、遍历 | [doc](./queue/array/doc.md) | - |
 | `queue/list` | 双向链表双端队列，`Front`/`Back` 返回节点句柄 | [doc](./queue/list/doc.md) | - |
 | `queue/priority` | 基于大小平衡树的有序优先队列，支持重复键、迭代器与按索引删除 | [doc](./queue/priority/doc.md) | [example](./example/priority_queue/main.go) |
 
@@ -120,7 +119,7 @@ for k := range tree.All() {
 |----|------|------|------|
 | `stack/array` | 基于切片的栈 | [doc](./stack/array/doc.md) | [example](./example/arraystack/main.go) |
 | `stack/list` | 基于链表的栈 | [doc](./stack/list/doc.md) | [example](./example/liststack/main.go) |
-| `stack/listarray` | 由链式数组块组成的分段栈 | [doc](./stack/listarray/doc.md) | [example](./example/lastack/main.go) |
+| `stack/listarray` | 由链式数组块组成的分段栈 | [doc](./stack/listarray/doc.md) | [example](./example/listarraystack/main.go) |
 
 ### Tree 与有序结构
 

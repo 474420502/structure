@@ -14,6 +14,6 @@ func (e *Element[T]) Next() *Element[T] {
 	return e.next
 }
 
-func (e *Element[T]) Value() interface{} {
+func (e *Element[T]) Value() T {
 	return e.value
 }

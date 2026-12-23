@@ -157,7 +157,7 @@ func (root *Node[KEY, VALUE]) view() (result string) {
 	return
 }
 
-func (tree *Tree[KEY, VALUE]) checkSizeTree(root *Node[KEY, VALUE]) *Node[KEY, VALUE] {
+func (tree *Queue[KEY, VALUE]) checkSizeTree(root *Node[KEY, VALUE]) *Node[KEY, VALUE] {
 
 	var check func(root *Node[KEY, VALUE]) *Node[KEY, VALUE] = nil
 	check = func(root *Node[KEY, VALUE]) *Node[KEY, VALUE] {

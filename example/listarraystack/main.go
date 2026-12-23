@@ -3,12 +3,12 @@ package main
 import (
 	"log"
 
-	lastack "github.com/474420502/structure/stack/listarray"
+	listarraystack "github.com/474420502/structure/stack/listarray"
 )
 
 func main() {
 
-	st := lastack.NewWithCap[int](16)
+	st := listarraystack.NewWithCap[int](16)
 
 	log.Println("Push String Size")
 	for i := 0; i < 10; i += 2 {

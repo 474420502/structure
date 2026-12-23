@@ -26,11 +26,11 @@ func TestForcePush(t *testing.T) {
 				queue2.PushFront(v)
 			}
 
-			if queue1.Front().Value() != queue2.Front().Value {
-				panic(fmt.Errorf("%d,%d", queue1.Front().Value(), queue2.Front().Value))
+			if queue1.FrontElement().Value() != queue2.Front().Value {
+				panic(fmt.Errorf("%d,%d", queue1.FrontElement().Value(), queue2.Front().Value))
 			}
 
-			if queue1.Back().Value() != queue2.Back().Value {
+			if queue1.BackElement().Value() != queue2.Back().Value {
 				panic("")
 			}
 
@@ -40,7 +40,7 @@ func TestForcePush(t *testing.T) {
 
 		}
 
-		e1 := queue1.Front()
+		e1 := queue1.FrontElement()
 		e2 := queue2.Front()
 		for e1 != nil {
 			if e1.Value() != e2.Value {
@@ -68,7 +68,7 @@ func TestForcePush(t *testing.T) {
 			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					back := queue2.Back()
-					if queue1.PopBack() != back.Value {
+					if v, ok := queue1.PopBack(); !ok || v != back.Value {
 						panic("")
 					}
 					queue2.Remove(back)
@@ -97,8 +97,8 @@ func TestForcePush(t *testing.T) {
 			if queue1.Len() != 0 {
 				if rand.Int()%2 == 0 {
 					front2 := queue2.Front()
-					front1 := queue1.PopFront()
-					if front2.Value != front1 {
+					front1, ok := queue1.PopFront()
+					if !ok || front2.Value != front1 {
 						panic(fmt.Errorf("%d,%d", front1, front2.Value))
 					}
 					queue2.Remove(front2)
@@ -110,11 +110,11 @@ func TestForcePush(t *testing.T) {
 		}
 
 		for queue1.Len() != 0 {
-			if queue1.Front().Value() != queue2.Front().Value {
-				panic(fmt.Errorf("%d,%d", queue1.Front().Value(), queue2.Front().Value))
+			if queue1.FrontElement().Value() != queue2.Front().Value {
+				panic(fmt.Errorf("%d,%d", queue1.FrontElement().Value(), queue2.Front().Value))
 			}
 
-			if queue1.Back().Value() != queue2.Back().Value {
+			if queue1.BackElement().Value() != queue2.Back().Value {
 				panic("")
 			}
 
@@ -143,5 +143,24 @@ func TestForcePush(t *testing.T) {
 
 		}
 
+	}
+}
+
+func TestEmptyAccessors(t *testing.T) {
+	q := New[int]()
+	if _, ok := q.Front(); ok {
+		t.Fatal("Front should report false on an empty queue")
+	}
+	if _, ok := q.Back(); ok {
+		t.Fatal("Back should report false on an empty queue")
+	}
+	if _, ok := q.PopFront(); ok {
+		t.Fatal("PopFront should report false on an empty queue")
+	}
+	if _, ok := q.PopBack(); ok {
+		t.Fatal("PopBack should report false on an empty queue")
+	}
+	if q.FrontElement() != nil || q.BackElement() != nil {
+		t.Fatal("element handles should be nil on an empty queue")
 	}
 }

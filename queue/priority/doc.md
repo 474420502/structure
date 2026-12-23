@@ -19,7 +19,7 @@ import "github.com/474420502/structure/queue/priority"
 
 ## API Snapshot
 
-- `New[KEY, VALUE any](comp compare.Compare[KEY]) *Tree[KEY, VALUE]`
+- `New[KEY, VALUE any](comp compare.Compare[KEY]) *Queue[KEY, VALUE]`
 - `InsertIfAbsent(key KEY, value VALUE) bool`
 - `Upsert(key KEY, value VALUE) bool`
 - `PutDuplicate(key KEY, value VALUE) bool`

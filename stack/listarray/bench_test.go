@@ -1,6 +1,6 @@
 //go:build !test
 
-package lastack
+package listarraystack
 
 import (
 	"math/rand"

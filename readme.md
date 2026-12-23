@@ -43,31 +43,29 @@ comparator that fixes the key type. Two constructor forms are provided:
 - `Of(cmp).New[V]()` binds the comparator (fixing `K`) and chooses `V` with a
   method type argument. This uses Go 1.27 generic methods.
 
-The repository root is a facade that collects the comparator-based containers
-behind one import:
+The repository root is a facade that collects every container behind one
+import:
 
 ```go
 import "github.com/474420502/structure"
 
+// comparator-bound
 rb := structure.Of(compare.Any[int]).RBTree[string]()
-bt := structure.Of(compare.Any[int]).BTree[int]()
+al := structure.Of(compare.Any[int]).ArrayList()
+hp := structure.Of(compare.Any[int]).Heap()
+
+// comparator-free
+hm := structure.HashMap[string, int]()
+set := structure.HashSet[int]()
+q := structure.ArrayQueue[int]()
 ```
 
-Per-package constructors remain available when only one package is imported:
-
-```go
-rb := rbtree.Of(compare.Any[int]).New[string]()
-rb = rbtree.New[int, string](compare.Any[int]) // explicit alternative
-```
-
-The facade exposes `AVL`, `AVLS`, `BTree`, `RBTree`, `SkipList`, `TreeList`,
-`IndexTree`, `TreeSet`, `Priority` and `OrderedMap`; each package exposes the
-same `Of` factory.
-
-Hash containers take no comparator and use `hashmap.New[K, V]()`,
-`linkedhashmap.New[K, V]()` and `hashset.New[T]()`. Single-type containers
-(`list/*`, `stack/*`, `queue/*`, `tree/heap`) infer their type argument
-directly.
+The `Of` factory exposes `AVL`, `AVLS`, `BTree`, `RBTree`, `SkipList`,
+`TreeList`, `IndexTree`, `TreeSet`, `Set`, `Priority`, `OrderedMap`, `ArrayList`,
+`LinkedList` and `Heap`. Package-level constructors cover `HashMap`,
+`LinkedHashMap`, `HashSet`, `ArrayStack`, `ListStack`, `ListArrayStack`,
+`ArrayQueue` and `ListQueue`. Each package exposes the same constructors and
+its own `Of` factory.
 
 ## Iteration
 
@@ -112,7 +110,7 @@ fine-grained control.
 
 | Package | Summary | Docs | Example |
 |---------|---------|------|---------|
-| `queue/linkedarray` | Circular-array deque with front/back push-pop, indexed access, and traversal | [doc](./queue/linkedarray/doc.md) | - |
+| `queue/array` | Circular-array deque with front/back push-pop, indexed access, and traversal | [doc](./queue/array/doc.md) | - |
 | `queue/list` | Doubly linked deque with explicit node handles for front/back iteration | [doc](./queue/list/doc.md) | - |
 | `queue/priority` | Ordered priority queue backed by a size-balanced tree with duplicate-key support and standardized semantic helpers | [doc](./queue/priority/doc.md) | [example](./example/priority_queue/main.go) |
 
@@ -129,7 +127,7 @@ fine-grained control.
 |---------|---------|------|---------|
 | `stack/array` | Slice-backed LIFO stack | [doc](./stack/array/doc.md) | [example](./example/arraystack/main.go) |
 | `stack/list` | Linked-list-backed LIFO stack | [doc](./stack/list/doc.md) | [example](./example/liststack/main.go) |
-| `stack/listarray` | Segmented stack using linked array blocks | [doc](./stack/listarray/doc.md) | [example](./example/lastack/main.go) |
+| `stack/listarray` | Segmented stack using linked array blocks | [doc](./stack/listarray/doc.md) | [example](./example/listarraystack/main.go) |
 
 ### Trees And Ordered Structures
 

@@ -4,10 +4,11 @@
 import "github.com/474420502/structure/set/treeset"
 ```
 
-`set/treeset` is an ordered tree-backed set or map hybrid with AVL-style balancing.
+`set/treeset` provides an ordered set `Set[T]` and a key/value ordered tree `Tree[KEY, VALUE]`, both backed by AVL-style balancing.
 
 ## Features
 
+- single-type ordered set `Set[T]`
 - generic `KEY` and `VALUE`
 - ordered insertion through `Add`
 - overwrite-or-insert behavior through `Upsert`
@@ -40,6 +41,27 @@ import "github.com/474420502/structure/set/treeset"
 - `Difference(other *Tree[KEY, VALUE]) *Tree[KEY, VALUE]`
 
 The iterator supports `SeekToFirst`, `SeekToLast`, `SeekGE`, `SeekGT`, `SeekLE`, `SeekLT`, `SeekGEExact`, `SeekGTExact`, `SeekLEExact`, `SeekLTExact`, `Next`, `Prev`, `Clone`, and both `Valid` and the legacy `Vaild` compatibility alias.
+
+## Set API
+
+`Set[T]` stores unique keys without values:
+
+- `NewSet[T any](comp compare.Compare[T]) *Set[T]`
+- `Add(key T) bool`
+- `Delete(key T) bool`
+- `Contains(key T) bool`
+- `Len() int`
+- `Empty() bool`
+- `Clear()`
+- `Values() []T`
+- `All() iter.Seq[T]`
+- `Iterator() *Iterator[T, struct{}]`
+- `Union(other *Set[T]) *Set[T]`
+- `Intersection(other *Set[T]) *Set[T]`
+- `Difference(other *Set[T]) *Set[T]`
+
+Use `Set` when no per-key value is needed; use `Tree` when a value is stored
+per key.
 
 ## Notes
 
