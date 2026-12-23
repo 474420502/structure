@@ -46,6 +46,22 @@ func NewWith[K any, V any](cmp compare.Compare[K], _ V) *SkipList[K, V] {
 	return New[K, V](cmp)
 }
 
+// Factory binds a comparator to its key type so the value type can be chosen
+// with a method type argument instead of repeating the key type:
+//
+//	t := skiplist.Of(compare.Any[int]).New[string]()
+type Factory[K any] struct{ cmp compare.Compare[K] }
+
+// Of binds cmp and fixes the key type. Pick the value type with Factory.New.
+func Of[K any](cmp compare.Compare[K]) Factory[K] {
+	return Factory[K]{cmp: cmp}
+}
+
+// New builds a container whose value type is V.
+func (f Factory[K]) New[V any]() *SkipList[K, V] {
+	return New[K, V](f.cmp)
+}
+
 func New[KEY any, VALUE any](comp compare.Compare[KEY]) *SkipList[KEY, VALUE] {
 	header := &Node[KEY, VALUE]{
 		Forward: make([]*Node[KEY, VALUE], MaxLevel),

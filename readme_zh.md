@@ -30,23 +30,27 @@ module github.com/474420502/structure
 
 ## 泛型构造
 
-有序容器对键和值类型泛型，并接收一个确定键类型的比较器。构造器提供两种写法：
+有序容器对键和值类型泛型，并接收一个确定键类型的比较器。构造器提供三种写法：
 
 - `New[K, V](cmp)`：显式书写两个类型参数。
-- `NewWith(cmp, prototype)`：由 prototype 的值类型推断 `V`，键类型只需写一次。prototype 不会被存储。
+- `Of(cmp).New[V]()`：先用比较器绑定键类型 `K`，再用方法类型参数选择 `V`。这是 Go 1.27 泛型方法带来的写法，无需 prototype 值。
+- `NewWith(cmp, prototype)`：由 prototype 的值类型推断 `V`（prototype 不会被存储）。
 
 ```go
 // 显式
 rb := rbtree.New[int, string](compare.Any[int])
 
-// 推断：同样是 *rbtree.Tree[int, string]
+// 泛型方法（Go 1.27）：比较器确定 int，New 确定 string
+rb := rbtree.Of(compare.Any[int]).New[string]()
+
+// 简写：由 prototype 推断 V
 rb := rbtree.NewWith(compare.Any[int], "")
 
 // 键和值同类型
 tree := rbtree.NewWith(compare.Any[int], 0)
 ```
 
-`NewWith` 适用于所有基于比较器的容器：`tree/avl`、`tree/avls`、
+`Of` 与 `NewWith` 适用于所有基于比较器的容器：`tree/avl`、`tree/avls`、
 `tree/btree`、`tree/rbtree`、`tree/skiplist`、`tree/treelist`、
 `tree/indextree`、`set/treeset`、`queue/priority`、`map/orderedmap`。
 

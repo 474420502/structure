@@ -31,24 +31,29 @@ Use `compare.Any` for scalar keys and `compare.ArrayAny` for byte-slice or strin
 ## Generic Construction
 
 Ordered containers are generic over the key and value types and accept the
-comparator that fixes the key type. Two constructors are provided:
+comparator that fixes the key type. Three constructor forms are provided:
 
 - `New[K, V](cmp)` names both type arguments explicitly.
-- `NewWith(cmp, prototype)` infers `V` from a prototype value, so the key
-  type is named only once. The prototype is never stored.
+- `Of(cmp).New[V]()` binds the comparator (fixing `K`) and chooses `V` with a
+  method type argument. This uses Go 1.27 generic methods and needs no
+  prototype value.
+- `NewWith(cmp, prototype)` infers `V` from a prototype value (never stored).
 
 ```go
 // explicit
 rb := rbtree.New[int, string](compare.Any[int])
 
-// inferred: the same *rbtree.Tree[int, string]
+// generic method (Go 1.27): comparator fixes int, New fixes string
+rb := rbtree.Of(compare.Any[int]).New[string]()
+
+// shorthand: V inferred from a prototype value
 rb := rbtree.NewWith(compare.Any[int], "")
 
 // key and value share a type
 tree := rbtree.NewWith(compare.Any[int], 0)
 ```
 
-`NewWith` is available on every comparator-based container: `tree/avl`,
+`Of` and `NewWith` are available on every comparator-based container: `tree/avl`,
 `tree/avls`, `tree/btree`, `tree/rbtree`, `tree/skiplist`,
 `tree/treelist`, `tree/indextree`, `set/treeset`, `queue/priority` and
 `map/orderedmap`.

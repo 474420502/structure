@@ -79,3 +79,65 @@ func TestNewWithInference(t *testing.T) {
 	v, ok = om.Get(10)
 	check("orderedmap", v, ok)
 }
+
+// TestOfFactory covers the Go 1.27 generic-method construction path: the
+// comparator fixes the key type and the method type argument fixes the value
+// type, so no prototype value is needed.
+func TestOfFactory(t *testing.T) {
+	check := func(name string, value string, ok bool) {
+		t.Helper()
+		if !ok || value != "ok" {
+			t.Fatalf("%s: got %q, %v", name, value, ok)
+		}
+	}
+
+	rb := rbtree.Of(compare.Any[int]).New[string]()
+	rb.Put(1, "ok")
+	v, ok := rb.Get(1)
+	check("rbtree", v, ok)
+
+	avlt := avl.Of(compare.Any[int]).New[string]()
+	avlt.Put(2, "ok")
+	v, ok = avlt.Get(2)
+	check("avl", v, ok)
+
+	avlst := avls.Of(compare.Any[int]).New[string]()
+	avlst.Put(3, "ok")
+	v, ok = avlst.Get(3)
+	check("avls", v, ok)
+
+	bt := btree.Of(compare.Any[int]).New[string]()
+	bt.Put(4, "ok")
+	v, ok = bt.Get(4)
+	check("btree", v, ok)
+
+	sl := skiplist.Of(compare.Any[int]).New[string]()
+	sl.Put(5, "ok")
+	v, ok = sl.Get(5)
+	check("skiplist", v, ok)
+
+	tl := treelist.Of(compare.Any[int]).New[string]()
+	tl.Put(6, "ok")
+	v, ok = tl.Get(6)
+	check("treelist", v, ok)
+
+	it := indextree.Of(compare.Any[int]).New[string]()
+	it.Put(7, "ok")
+	v, ok = it.Get(7)
+	check("indextree", v, ok)
+
+	ts := treeset.Of(compare.Any[int]).New[string]()
+	ts.Add(8, "ok")
+	v, ok = ts.Get(8)
+	check("treeset", v, ok)
+
+	pq := treequeue.Of(compare.Any[int]).New[string]()
+	pq.Put(9, "ok")
+	v, ok = pq.Get(9)
+	check("priority", v, ok)
+
+	om := orderedmap.Of(compare.Any[int]).New[string]()
+	om.Put(10, "ok")
+	v, ok = om.Get(10)
+	check("orderedmap", v, ok)
+}
