@@ -22,6 +22,14 @@ This repository contains multiple implementations of ordered trees, lists, stack
 module github.com/474420502/structure
 ```
 
+## Requirements
+
+Go 1.27 or newer. The library uses generic methods (introduced in Go 1.27) for
+the `Of(cmp).New[V]()` constructors.
+
+It is tested with the latest Go 1.27 patch release; the `go` directive stays at
+the language version `1.27` so consumers can choose their own patch toolchain.
+
 ## Comparator Contract
 
 Ordered containers take a single `compare.Compare[KEY]` function: negative means less-than, positive means greater-than, and zero means equal. The same comparator can be passed to any tree, set, map, priority queue, heap, or list in the repository.
