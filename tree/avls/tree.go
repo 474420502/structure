@@ -72,10 +72,13 @@ func (tree *Tree[KEY, VALUE]) PutDuplicate(key KEY, value VALUE) bool {
 
 // InsertIfAbsent inserts a value only when the key does not exist.
 func (tree *Tree[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	if _, ok := tree.Get(key); ok {
+	target, isExists, _ := tree.putIfAbsent(tree.Center, 1, key)
+	if isExists {
 		return false
 	}
-	tree.PutDuplicate(key, value)
+	target.Key = key
+	target.Value = value
+	tree.size += 1
 	return true
 }
 

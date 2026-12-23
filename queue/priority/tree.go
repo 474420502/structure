@@ -47,10 +47,10 @@ func New[KEY, VALUE any](Compare compare.Compare[KEY]) *Queue[KEY, VALUE] {
 
 // InsertIfAbsent inserts a value only when the key does not exist.
 func (tree *Queue[KEY, VALUE]) InsertIfAbsent(key KEY, value VALUE) bool {
-	if _, ok := tree.Get(key); ok {
+	target, _, found := tree.putIfAbsent(tree.Center, 1, key)
+	if found {
 		return false
 	}
-	target, _ := tree.put(tree.Center, 1, key)
 	target.Value = value
 	return true
 }

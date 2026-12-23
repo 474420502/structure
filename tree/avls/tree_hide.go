@@ -42,6 +42,42 @@ func (tree *Tree[KEY, VALUE]) put(parent *Node[KEY, VALUE], child int, key KEY) 
 	return target, isRebalance
 }
 
+func (tree *Tree[KEY, VALUE]) putIfAbsent(parent *Node[KEY, VALUE], child int, key KEY) (target *Node[KEY, VALUE], isExists bool, isRebalance bool) {
+	cur := parent.Children[child]
+	if cur == nil {
+		if tree.free != nil {
+			target = tree.free
+			tree.free = target.Children[0]
+		} else {
+			target = &Node[KEY, VALUE]{}
+		}
+		target.Key = key
+		target.Height = 1
+		target.Children[0] = nil
+		target.Children[1] = nil
+		parent.Children[child] = target
+		if parent.Children[^child+2] == nil {
+			return target, false, true
+		}
+		return target, false, false
+	}
+
+	cmp := tree.Compare(cur.Key, key)
+	if cmp == 0 {
+		return cur, true, false
+	}
+	dir := 0
+	if cmp < 0 {
+		dir = 1
+	}
+	target, isExists, isRebalance = tree.putIfAbsent(cur, dir, key)
+	if isExists || !isRebalance {
+		return target, isExists, isRebalance
+	}
+	isRebalance = tree.rebalance(parent, child)
+	return target, isExists, isRebalance
+}
+
 func (tree *Tree[KEY, VALUE]) get(key KEY, cur *Node[KEY, VALUE]) *Node[KEY, VALUE] {
 	// Iterative version that returns the left-most equal key.
 	var found *Node[KEY, VALUE]
