@@ -560,7 +560,7 @@ func TestDefaultSeek(t *testing.T) {
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekGE")
 // 				panic(nil)
@@ -574,7 +574,7 @@ func TestDefaultSeek(t *testing.T) {
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekGE")
 // 				panic(nil)
@@ -588,7 +588,7 @@ func TestDefaultSeek(t *testing.T) {
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekLE")
 // 				panic(nil)
@@ -602,7 +602,7 @@ func TestDefaultSeek(t *testing.T) {
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekLE")
 // 				panic(nil)

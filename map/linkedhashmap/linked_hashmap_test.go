@@ -34,17 +34,6 @@ func TestPush(t *testing.T) {
 		t.Error(lhm.String())
 	}
 }
-func TestLinkedHashMapAlias(t *testing.T) {
-	var lhm *LinkedHashMap[int, int] = New[int, int]()
-	if lhm == nil {
-		t.Fatal("New should return a usable LinkedHashMap alias")
-	}
-
-	lhm.InsertIfAbsent(1, 1)
-	if value, ok := lhm.Get(1); !ok || value != 1 {
-		t.Fatalf("LinkedHashMap alias should behave like LinkedHashmap, got (%v, %v)", value, ok)
-	}
-}
 
 func TestBase(t *testing.T) {
 	lhm := New[int, int]()

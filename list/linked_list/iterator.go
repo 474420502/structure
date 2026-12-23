@@ -142,20 +142,12 @@ func (iter *Iterator[T]) Value() T {
 	return iter.cur.value
 }
 
-// Deprecated: use Valid.
-// Vaild is a compatibility alias for Valid.
-//
-// Deprecated: use Valid.
-func (iter *Iterator[T]) Vaild() bool {
+// Valid reports whether the iterator points to an existing element.
+func (iter *Iterator[T]) Valid() bool {
 	if iter.cur == iter.ll.head || iter.cur == iter.ll.tail {
 		return false
 	}
 	return true
-}
-
-// Valid reports whether the iterator points to an existing element.
-func (iter *Iterator[T]) Valid() bool {
-	return iter.Vaild()
 }
 
 // Move move next(prev[if step < 0]) by step. Must satisfy iter.Valid() == true.

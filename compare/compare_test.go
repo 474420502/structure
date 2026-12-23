@@ -26,9 +26,6 @@ func TestScalarContract(t *testing.T) {
 		if got := sign(Any(tc.a, tc.b)); got != tc.want {
 			t.Fatalf("Any(%d,%d) sign = %d, want %d", tc.a, tc.b, got, tc.want)
 		}
-		if got := sign(AnyEx(tc.a, tc.b)); got != tc.want {
-			t.Fatalf("AnyEx(%d,%d) sign = %d, want %d", tc.a, tc.b, got, tc.want)
-		}
 		if got := sign(AnyDesc(tc.a, tc.b)); got != -tc.want {
 			t.Fatalf("AnyDesc(%d,%d) sign = %d, want %d", tc.a, tc.b, got, -tc.want)
 		}
@@ -54,9 +51,6 @@ func TestArrayContract(t *testing.T) {
 	} {
 		if got := sign(ArrayAny(tc.a, tc.b)); got != tc.want {
 			t.Fatalf("ArrayAny(%q,%q) sign = %d, want %d", tc.a, tc.b, got, tc.want)
-		}
-		if got := sign(ArrayAnyEx(tc.a, tc.b)); got != tc.want {
-			t.Fatalf("ArrayAnyEx(%q,%q) sign = %d, want %d", tc.a, tc.b, got, tc.want)
 		}
 	}
 }
@@ -118,18 +112,5 @@ func TestRunesContract(t *testing.T) {
 	}
 	if got := sign(RunesLenDesc(runes("ab"), runes("ab"))); got != 0 {
 		t.Fatalf("RunesLenDesc equal = %d, want 0", got)
-	}
-}
-
-func TestDeprecatedAliasesMatchStandard(t *testing.T) {
-	for i := -3; i <= 3; i++ {
-		for j := -3; j <= 3; j++ {
-			if sign(AnyEx(i, j)) != sign(Any(i, j)) {
-				t.Fatalf("AnyEx != Any for (%d,%d)", i, j)
-			}
-			if sign(ArrayAnyEx(string(rune('a'+i)), string(rune('a'+j)))) != sign(ArrayAny(string(rune('a'+i)), string(rune('a'+j)))) {
-				t.Fatalf("ArrayAnyEx != ArrayAny for (%d,%d)", i, j)
-			}
-		}
 	}
 }

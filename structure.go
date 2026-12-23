@@ -107,7 +107,7 @@ func HashMap[K comparable, V any]() *hashmap.HashMap[K, V] {
 }
 
 // LinkedHashMap builds an insertion-ordered hash map.
-func LinkedHashMap[K comparable, V any]() *linkedhashmap.LinkedHashmap[K, V] {
+func LinkedHashMap[K comparable, V any]() *linkedhashmap.LinkedHashMap[K, V] {
 	return linkedhashmap.New[K, V]()
 }
 

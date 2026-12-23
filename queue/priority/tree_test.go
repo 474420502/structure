@@ -89,9 +89,6 @@ func TestIteratorValidAlias(t *testing.T) {
 	q.PutDuplicate(1, 1)
 	iter.SeekToFirst()
 
-	if iter.Valid() != iter.Vaild() {
-		t.Fatal("Valid and Vaild should report the same state")
-	}
 	if !iter.Valid() {
 		t.Fatal("iterator should be valid after SeekToFirst on non-empty queue")
 	}

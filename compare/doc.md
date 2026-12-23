@@ -18,13 +18,6 @@ Functions: `Any`, `AnyDesc`, `ArrayAny`, `ArrayLenAny`, `RunesDesc`, `RunesLenDe
 
 Every tree, set, map, priority queue, heap, and list accepts this contract, so the same comparator can be passed to any of them.
 
-### Deprecated aliases
-
-`AnyEx` and `ArrayAnyEx` are kept for source compatibility and now delegate to `Any` and `ArrayAny`. They previously used a legacy index-style encoding (`k1 < k2` returned `1`, `k1 > k2` returned `0`, `k1 == k2` returned `-1`) that the containers no longer consume.
-
-- `AnyEx` — **Deprecated: use `Any`.**
-- `ArrayAnyEx` — **Deprecated: use `ArrayAny`.**
-
 ## API Snapshot
 
 - `type Compare[T any] func(k1, k2 T) int`
@@ -32,12 +25,10 @@ Every tree, set, map, priority queue, heap, and list accepts this contract, so t
 - `type ArrayType interface{ []byte | string }`
 - `Any[T DefaultAny](k1, k2 T) int`
 - `AnyDesc[T DefaultAny](k1, k2 T) int`
-- `AnyEx[T DefaultAny](k1, k2 T) int` (deprecated)
 - `ArrayAny[T ArrayType](k1, k2 T) int`
 - `ArrayLenAny[T ArrayType](k1, k2 T) int`
-- `ArrayAnyEx[T ArrayType](k1, k2 T) int` (deprecated)
-- `RunesDesc(k2, k1 interface{}) int`
-- `RunesLenDesc(k2, k1 interface{}) int`
+- `RunesDesc(k1, k2 []rune) int`
+- `RunesLenDesc(k1, k2 []rune) int`
 
 ## Notes
 

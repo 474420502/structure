@@ -177,10 +177,7 @@ func TestPriorityIterators(t *testing.T) {
 		t.Fatalf("Clone leaked state: orig=%d clone=%d", iter.Key(), clone.Key())
 	}
 	if !iter.Valid() {
-		t.Fatal("Valid alias should agree with Vaild")
-	}
-	if iter.Vaild() != iter.Valid() {
-		t.Fatal("Vaild and Valid disagree")
+		t.Fatal("iterator should be valid")
 	}
 }
 

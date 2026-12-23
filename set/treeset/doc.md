@@ -40,7 +40,7 @@ import "github.com/474420502/structure/set/treeset"
 - `Intersection(other *Tree[KEY, VALUE]) *Tree[KEY, VALUE]`
 - `Difference(other *Tree[KEY, VALUE]) *Tree[KEY, VALUE]`
 
-The iterator supports `SeekToFirst`, `SeekToLast`, `SeekGE`, `SeekGT`, `SeekLE`, `SeekLT`, `SeekGEExact`, `SeekGTExact`, `SeekLEExact`, `SeekLTExact`, `Next`, `Prev`, `Clone`, and both `Valid` and the legacy `Vaild` compatibility alias.
+The iterator supports `SeekToFirst`, `SeekToLast`, `SeekGE`, `SeekGT`, `SeekLE`, `SeekLT`, `SeekGEExact`, `SeekGTExact`, `SeekLEExact`, `SeekLTExact`, `Next`, `Prev`, `Clone`, and `Valid`.
 
 ## Set API
 
@@ -72,7 +72,6 @@ per key.
 - `Delete` and `Len` provide the preferred cross-package removal and size entry points for new code.
 - `Seek*Exact` methods perform the same iterator positioning as `Seek*` and additionally report whether the queried key existed exactly.
 - `Union`, `Intersection`, and `Difference` mutate the receiver, return the receiver, and leave `other` unchanged.
-- `Valid` is the preferred iterator validity check. `Vaild` remains available for backward compatibility.
 - Example usage is available at [../../example/treeset/main.go](../../example/treeset/main.go).
 
 ## Validation

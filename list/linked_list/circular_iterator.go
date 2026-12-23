@@ -19,20 +19,12 @@ func (iter *CircularIterator[T]) Value() T {
 	return iter.cur.value
 }
 
-// Deprecated: use Valid.
-// Vaild is a compatibility alias for Valid.
-//
-// Deprecated: use Valid.
-func (iter *CircularIterator[T]) Vaild() bool {
+// Valid reports whether the iterator points to an existing element.
+func (iter *CircularIterator[T]) Valid() bool {
 	if iter.cur == iter.ll.head || iter.cur == iter.ll.tail {
 		return false
 	}
 	return true
-}
-
-// Valid reports whether the iterator points to an existing element.
-func (iter *CircularIterator[T]) Valid() bool {
-	return iter.Vaild()
 }
 
 // Prev the prev element

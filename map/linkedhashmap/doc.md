@@ -17,7 +17,7 @@ import linkedhashmap "github.com/474420502/structure/map/linkedhashmap"
 
 ## API Snapshot
 
-- `New[K comparable, V any]() *LinkedHashmap[K, V]`
+- `New[K comparable, V any]() *LinkedHashMap[K, V]`
 - `InsertIfAbsent(key K, value V) bool`
 - `PushBack(key K, value V) bool`
 - `PushFront(key K, value V) bool`

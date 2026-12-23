@@ -36,7 +36,7 @@ import arraylist "github.com/474420502/structure/list/array_list"
 
 The iterator APIs support:
 
-- `Value`, `Valid` (`Vaild` remains as a deprecated alias), `Index`, `IndexTo`
+- `Value`, `Valid`, `Index`, `IndexTo`
 - `Next`, `Prev`, `ToHead`, `ToTail`
 - `SetValue`, `Swap`
 - `RemoveToNext`, `RemoveToPrev`

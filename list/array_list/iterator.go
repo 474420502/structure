@@ -13,17 +13,9 @@ func (iter *Iterator[T]) Value() T {
 	return iter.al.Index(iter.cur)
 }
 
-// Deprecated: use Valid.
-// Vaild is a compatibility alias for Valid.
-//
-// Deprecated: use Valid.
-func (iter *Iterator[T]) Vaild() bool {
-	return iter.cur < iter.al.size
-}
-
 // Valid reports whether the iterator points to an existing element.
 func (iter *Iterator[T]) Valid() bool {
-	return iter.Vaild()
+	return iter.cur < iter.al.size
 }
 
 // Swap  Swap the Value of iterator with other iterator

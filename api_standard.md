@@ -72,8 +72,8 @@ Ordered containers share one comparator contract defined by
 - positive: `k1 > k2`
 - zero: `k1 == k2`
 
-`compare.Any` and `compare.ArrayAny` are the preferred helpers. The legacy
-`AnyEx` / `ArrayAnyEx` names remain as deprecated aliases. See
+`compare.Any` and `compare.ArrayAny` are the helpers; `compare.RunesDesc` and
+`compare.RunesLenDesc` compare `[]rune` slices. See
 [compare/doc.md](./compare/doc.md).
 
 ## Ordered iterators

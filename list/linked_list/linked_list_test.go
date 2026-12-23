@@ -185,7 +185,7 @@ func TestIterator(t *testing.T) {
 
 	iter := ll.Iterator()
 
-	for i := 0; iter.Vaild(); i++ {
+	for i := 0; iter.Valid(); i++ {
 		if iter.Value() != 9-i {
 			t.Error("iter.Next() ", iter.Value(), "is not equal ", 9-i)
 		}
@@ -196,7 +196,7 @@ func TestIterator(t *testing.T) {
 		t.Error("current point is not equal tail ", iter.ll.tail)
 	}
 
-	for i := 0; iter.Vaild(); i++ {
+	for i := 0; iter.Valid(); i++ {
 		if iter.Value() != i {
 			t.Error("iter.Prev() ", iter.Value(), "is not equal ", i)
 		}
@@ -204,12 +204,12 @@ func TestIterator(t *testing.T) {
 	}
 
 	iter.ToTail()
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		t.Error(iter.Value())
 	}
 
 	iter.ToHead()
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		t.Error(iter.Value())
 	}
 
@@ -230,11 +230,11 @@ func TestCircularIterator(t *testing.T) {
 		iter.Next()
 	}
 
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		t.Error("should be true", iter.Value(), iter.ll.String())
 	}
 
-	if iter.Next(); iter.Vaild() {
+	if iter.Next(); iter.Valid() {
 		if iter.Value() != 8 {
 			t.Error("iter.Value() != ", iter.Value())
 		}
@@ -252,7 +252,7 @@ func TestCircularIterator(t *testing.T) {
 		t.Error("current point is not equal tail ", iter.ll.tail.prev)
 	}
 
-	if iter.Prev(); iter.Vaild() {
+	if iter.Prev(); iter.Valid() {
 		if iter.Value() != 0 {
 			t.Error("iter.Value() != ", iter.Value())
 		}
@@ -323,11 +323,11 @@ func TestIteratorValidAlias(t *testing.T) {
 	iter.ToHead()
 	citer.ToHead()
 
-	if iter.Valid() != iter.Vaild() {
-		t.Fatal("iterator Valid and Vaild should report the same state")
+	if iter.Valid() != iter.Valid() {
+		t.Fatal("iterator Valid and Valid should report the same state")
 	}
-	if citer.Valid() != citer.Vaild() {
-		t.Fatal("circular iterator Valid and Vaild should report the same state")
+	if citer.Valid() != citer.Valid() {
+		t.Fatal("circular iterator Valid and Valid should report the same state")
 	}
 	if !iter.Valid() || !citer.Valid() {
 		t.Fatal("iterators should be valid after adding an element")
@@ -396,7 +396,7 @@ func TestForce(t *testing.T) {
 		var result1 = make([]int, lsize)
 		var result2 = make([]int, lsize)
 
-		for citer := l.CircularIterator(); citer.Vaild(); citer.Next() {
+		for citer := l.CircularIterator(); citer.Valid(); citer.Next() {
 			if len(result1) != int(lsize) {
 				result1 = append(result1, citer.Value())
 			} else if len(result2) != int(lsize) {
@@ -422,7 +422,7 @@ func TestIteratorInsert(t *testing.T) {
 	iter := l.Iterator()
 	// iter.Next() // next to 1
 
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		panic("")
 	}
 	iter.InsertBefore(2, 3, 5)
@@ -513,7 +513,7 @@ func TestIteratorRemove(t *testing.T) {
 		t.Error(l.String(), iter.Value())
 	}
 
-	for iter.Vaild() {
+	for iter.Valid() {
 		iter.RemoveToNext()
 	}
 
@@ -521,7 +521,7 @@ func TestIteratorRemove(t *testing.T) {
 		t.Error(l.String(), iter.Value())
 	}
 
-	for iter.Vaild() { // can not remove tail or head
+	for iter.Valid() { // can not remove tail or head
 		iter.RemoveToPrev()
 	}
 
@@ -530,7 +530,7 @@ func TestIteratorRemove(t *testing.T) {
 	}
 
 	iter.Move(-1)      // 1
-	for iter.Vaild() { // remove all
+	for iter.Valid() { // remove all
 		iter.RemoveToPrev()
 	}
 
@@ -592,7 +592,7 @@ func TestCircularIteratorIteratorRemove(t *testing.T) {
 	}
 
 	var result []string = []string{"[1 0]", "[0]", "[]"}
-	for i := 0; iter.Vaild(); i++ {
+	for i := 0; iter.Valid(); i++ {
 		iter.RemoveToNext()
 		if l.String() != result[i] {
 			t.Error(l.String())
@@ -606,7 +606,7 @@ func TestCircularIteratorIteratorRemove(t *testing.T) {
 	iter.Move(10) // "[4 3 2 1 0]" cur:0
 
 	result = []string{"[3 2 1 0]", "[3 2 1]", "[3 2]", "[3]", "[]"}
-	for i := 0; iter.Vaild(); i++ { // can not remove tail or head
+	for i := 0; iter.Valid(); i++ { // can not remove tail or head
 		iter.RemoveToPrev()
 		if l.String() != result[i] {
 			t.Error(l.String())

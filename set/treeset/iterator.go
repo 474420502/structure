@@ -32,16 +32,9 @@ func (iter *Iterator[KEY, VALUE]) Value() VALUE {
 	return iter.cur.Value
 }
 
-// Vaild is a compatibility alias for Valid.
-//
-// Deprecated: use Valid.
-func (iter *Iterator[KEY, VALUE]) Vaild() bool {
-	return iter.cur != nil
-}
-
 // Valid reports whether the iterator is positioned on a node.
 func (iter *Iterator[KEY, VALUE]) Valid() bool {
-	return iter.Vaild()
+	return iter.cur != nil
 }
 
 // SeekToFirst seek to first item

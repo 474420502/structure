@@ -37,7 +37,7 @@ func TestIteratorForce(t *testing.T) {
 		})
 
 		if idx == len(priority) {
-			if iter.Vaild() {
+			if iter.Valid() {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
@@ -62,7 +62,7 @@ func TestIteratorForce(t *testing.T) {
 		})
 
 		if idx-1 < 0 {
-			if iter.Vaild() {
+			if iter.Valid() {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
@@ -128,7 +128,7 @@ func TestIteratorForce2(t *testing.T) {
 		})
 
 		if idx == len(priority) {
-			if iter.Vaild() {
+			if iter.Valid() {
 				log.Panicln(iter.Value(), priority)
 			}
 		} else {
@@ -153,7 +153,7 @@ func TestIteratorForce2(t *testing.T) {
 		})
 
 		if idx-1 < 0 {
-			if iter.Vaild() {
+			if iter.Valid() {
 				log.Panicln(iter.Value(), priority, idx-1, s)
 			}
 		} else {
@@ -204,7 +204,7 @@ func TestIteratorValidAlias(t *testing.T) {
 	if !iter.Valid() {
 		t.Fatalf("iterator should be valid after SeekToFirst on non-empty tree")
 	}
-	if iter.Valid() != iter.Vaild() {
-		t.Fatalf("Valid and Vaild should report the same state")
+	if iter.Valid() != iter.Valid() {
+		t.Fatalf("Valid and Valid should report the same state")
 	}
 }

@@ -41,7 +41,7 @@ The iterator supports:
 - `SeekGE`, `SeekGT`, `SeekLE`, `SeekLT`
 - `SeekGEExact`, `SeekGTExact`, `SeekLEExact`, `SeekLTExact`
 - `Next`, `Prev`, `Clone`
-- `Key`, `Value`, `Valid` (`Vaild` remains as a deprecated alias)
+- `Key`, `Value`, `Valid`
 
 ## Notes
 

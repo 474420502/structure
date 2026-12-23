@@ -14,18 +14,15 @@ type hNode[K comparable, V any] struct {
 	prev, next *hNode[K, V]
 }
 
-// LinkedHashmap keeps insertion order with a linked list plus a hashmap.
-type LinkedHashmap[K comparable, V any] struct {
+// LinkedHashMap keeps insertion order with a linked list plus a hashmap.
+type LinkedHashMap[K comparable, V any] struct {
 	head, tail *hNode[K, V] // head  tail
 	hmap       map[K]*hNode[K, V]
 }
 
-// LinkedHashMap is the preferred exported spelling kept in sync with LinkedHashmap.
-type LinkedHashMap[K comparable, V any] = LinkedHashmap[K, V]
-
-// New create a object of LinkedHashmap
-func New[K comparable, V any]() *LinkedHashmap[K, V] {
-	lhmap := &LinkedHashmap[K, V]{hmap: make(map[K]*hNode[K, V])}
+// New create a object of LinkedHashMap
+func New[K comparable, V any]() *LinkedHashMap[K, V] {
+	lhmap := &LinkedHashMap[K, V]{hmap: make(map[K]*hNode[K, V])}
 	lhmap.head = &hNode[K, V]{}
 	lhmap.tail = &hNode[K, V]{}
 	lhmap.head.next = lhmap.tail
@@ -39,7 +36,7 @@ func (s Slice[K, V]) String() string {
 }
 
 // SetBack equal to Cover, if key exists, cover and move node to back, return true. else insert new node to back, return false
-func (lhmap *LinkedHashmap[K, V]) SetBack(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) SetBack(key K, value V) bool {
 
 	var ok bool
 	var node *hNode[K, V]
@@ -81,7 +78,7 @@ func (lhmap *LinkedHashmap[K, V]) SetBack(key K, value V) bool {
 }
 
 // SetFront if key exists, cover and move node to front, return true. else insert new node to front. return false
-func (lhmap *LinkedHashmap[K, V]) SetFront(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) SetFront(key K, value V) bool {
 	var ok bool
 	var node *hNode[K, V]
 
@@ -121,12 +118,12 @@ func (lhmap *LinkedHashmap[K, V]) SetFront(key K, value V) bool {
 }
 
 // InsertIfAbsent inserts a value only when the key does not exist.
-func (lhmap *LinkedHashmap[K, V]) InsertIfAbsent(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) InsertIfAbsent(key K, value V) bool {
 	return lhmap.PushBack(key, value)
 }
 
 // PushBack equal to Put, if key exists, skip value and return false. size is unchanging
-func (lhmap *LinkedHashmap[K, V]) PushBack(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) PushBack(key K, value V) bool {
 	if _, ok := lhmap.hmap[key]; !ok {
 
 		node := &hNode[K, V]{} // 创建空节点. 新的尾部节点
@@ -149,7 +146,7 @@ func (lhmap *LinkedHashmap[K, V]) PushBack(key K, value V) bool {
 }
 
 // PushFront if key exists, skip value and return false. size is unchanging
-func (lhmap *LinkedHashmap[K, V]) PushFront(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) PushFront(key K, value V) bool {
 	if _, ok := lhmap.hmap[key]; !ok {
 
 		node := &hNode[K, V]{} // 创建空节点. 新的头部节点
@@ -172,7 +169,7 @@ func (lhmap *LinkedHashmap[K, V]) PushFront(key K, value V) bool {
 }
 
 // Get get the value
-func (lhmap *LinkedHashmap[K, V]) Get(key K) (V, bool) {
+func (lhmap *LinkedHashMap[K, V]) Get(key K) (V, bool) {
 	if node, ok := lhmap.hmap[key]; ok {
 		return node.Value, true
 	}
@@ -182,7 +179,7 @@ func (lhmap *LinkedHashmap[K, V]) Get(key K) (V, bool) {
 
 // Upsert sets the value and reports whether an existing value was replaced.
 // New keys are appended to the back to match Put semantics.
-func (lhmap *LinkedHashmap[K, V]) Upsert(key K, value V) bool {
+func (lhmap *LinkedHashMap[K, V]) Upsert(key K, value V) bool {
 	if node, ok := lhmap.hmap[key]; ok {
 		node.Key = key
 		node.Value = value
@@ -192,8 +189,8 @@ func (lhmap *LinkedHashmap[K, V]) Upsert(key K, value V) bool {
 	return false
 }
 
-// Clear clear the LinkedHashmap
-func (lhmap *LinkedHashmap[K, V]) Clear() {
+// Clear clear the LinkedHashMap
+func (lhmap *LinkedHashMap[K, V]) Clear() {
 	var zeroK K
 	var zeroV V
 
@@ -211,7 +208,7 @@ func (lhmap *LinkedHashmap[K, V]) Clear() {
 }
 
 // Remove if key not exists reture nil, false.
-func (lhmap *LinkedHashmap[K, V]) removeKey(key K) (V, bool) {
+func (lhmap *LinkedHashMap[K, V]) removeKey(key K) (V, bool) {
 	if node, ok := lhmap.hmap[key]; ok {
 		delete(lhmap.hmap, key)
 		lhmap.remove(node)
@@ -222,12 +219,12 @@ func (lhmap *LinkedHashmap[K, V]) removeKey(key K) (V, bool) {
 }
 
 // Delete removes a key and returns the previous value when present.
-func (lhmap *LinkedHashmap[K, V]) Delete(key K) (V, bool) {
+func (lhmap *LinkedHashMap[K, V]) Delete(key K) (V, bool) {
 	return lhmap.removeKey(key)
 }
 
 // remove unlink a node from the order list.
-func (lhmap *LinkedHashmap[K, V]) remove(node *hNode[K, V]) {
+func (lhmap *LinkedHashMap[K, V]) remove(node *hNode[K, V]) {
 	nprev := node.prev
 	nnext := node.next
 	nprev.next = nnext
@@ -235,17 +232,17 @@ func (lhmap *LinkedHashmap[K, V]) remove(node *hNode[K, V]) {
 }
 
 // Empty returns true if map does not contain any elements
-func (lhmap *LinkedHashmap[K, V]) Empty() bool {
+func (lhmap *LinkedHashMap[K, V]) Empty() bool {
 	return len(lhmap.hmap) == 0
 }
 
 // Len returns the number of elements.
-func (lhmap *LinkedHashmap[K, V]) Len() int {
+func (lhmap *LinkedHashMap[K, V]) Len() int {
 	return len(lhmap.hmap)
 }
 
 // Keys returns all keys left to right (head to tail)
-func (lhmap *LinkedHashmap[K, V]) Keys() []K {
+func (lhmap *LinkedHashMap[K, V]) Keys() []K {
 	result := make([]K, 0, len(lhmap.hmap))
 	head := lhmap.head.next
 	for head != lhmap.tail {
@@ -256,7 +253,7 @@ func (lhmap *LinkedHashmap[K, V]) Keys() []K {
 }
 
 // Values returns all values in-order.
-func (lhmap *LinkedHashmap[K, V]) Values() []V {
+func (lhmap *LinkedHashMap[K, V]) Values() []V {
 	result := make([]V, 0, len(lhmap.hmap))
 	head := lhmap.head.next
 	for head != lhmap.tail {
@@ -267,7 +264,7 @@ func (lhmap *LinkedHashmap[K, V]) Values() []V {
 }
 
 // Slices returns all keyvalue in-order.
-func (lhmap *LinkedHashmap[K, V]) Slices() []Slice[K, V] {
+func (lhmap *LinkedHashMap[K, V]) Slices() []Slice[K, V] {
 	result := make([]Slice[K, V], 0, len(lhmap.hmap))
 	head := lhmap.head.next
 	for head != lhmap.tail {
@@ -278,6 +275,6 @@ func (lhmap *LinkedHashmap[K, V]) Slices() []Slice[K, V] {
 }
 
 // String returns a string
-func (lhmap *LinkedHashmap[K, V]) String() string {
+func (lhmap *LinkedHashMap[K, V]) String() string {
 	return fmt.Sprint(lhmap.Slices())
 }

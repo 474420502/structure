@@ -34,7 +34,7 @@ import linkedlist "github.com/474420502/structure/list/linked_list"
 
 The iterator APIs support:
 
-- `Value`, `Valid` (`Vaild` remains as a deprecated alias), `SetValue`, `Swap`
+- `Value`, `Valid`, `SetValue`, `Swap`
 - `Next`, `Prev`, `ToHead`, `ToTail`, `Move`
 - `InsertBefore`, `InsertAfter`
 - `MoveBefore`, `MoveAfter`

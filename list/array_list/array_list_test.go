@@ -45,12 +45,6 @@ func TestIteratorValidAlias(t *testing.T) {
 	iter.ToHead()
 	citer.ToHead()
 
-	if iter.Valid() != iter.Vaild() {
-		t.Fatal("iterator Valid and Vaild should report the same state")
-	}
-	if citer.Valid() != citer.Vaild() {
-		t.Fatal("circular iterator Valid and Vaild should report the same state")
-	}
 	if !iter.Valid() || !citer.Valid() {
 		t.Fatal("iterators should be valid after adding an element")
 	}
@@ -80,7 +74,7 @@ func TestIterator(t *testing.T) {
 	iter := l.Iterator()
 
 	var result []int
-	for ; iter.Vaild(); iter.Next() {
+	for ; iter.Valid(); iter.Next() {
 		result = append(result, iter.Value())
 	}
 
@@ -91,7 +85,7 @@ func TestIterator(t *testing.T) {
 	iter = l.Iterator()
 	result = nil
 	iter.ToTail()
-	for ; iter.Vaild(); iter.Prev() {
+	for ; iter.Valid(); iter.Prev() {
 		result = append(result, iter.Value())
 	}
 
@@ -100,12 +94,12 @@ func TestIterator(t *testing.T) {
 	}
 
 	iter.ToTail()
-	for ; iter.Vaild(); iter.Prev() {
+	for ; iter.Valid(); iter.Prev() {
 		iter.SetValue(iter.Value() + 1)
 	}
 
 	iter.ToHead()
-	for ; iter.Vaild(); iter.Next() {
+	for ; iter.Valid(); iter.Next() {
 		iter.SetValue(iter.Value() - 1)
 	}
 
@@ -117,7 +111,7 @@ func TestIterator(t *testing.T) {
 	// log.Println(l.String())
 	result = nil
 	for i := 0; i < 11; i++ {
-		if citer.Vaild() {
+		if citer.Valid() {
 			result = append(result, citer.Value())
 			citer.Next()
 		}
@@ -134,7 +128,7 @@ func TestIterator(t *testing.T) {
 	citer = l.CircularIterator()
 	result = nil
 	for i := 0; i < 11; i++ {
-		if citer.Vaild() {
+		if citer.Valid() {
 			result = append(result, citer.Value())
 			citer.Prev()
 		}

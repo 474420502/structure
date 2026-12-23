@@ -785,7 +785,7 @@ func assertIteratorSeekMatch(t *testing.T, tree *Tree[int, int], sorted []iterat
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekGE")
 // 				panic(nil)
@@ -799,7 +799,7 @@ func assertIteratorSeekMatch(t *testing.T, tree *Tree[int, int], sorted []iterat
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekGE")
 // 				panic(nil)
@@ -813,7 +813,7 @@ func assertIteratorSeekMatch(t *testing.T, tree *Tree[int, int], sorted []iterat
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekLE")
 // 				panic(nil)
@@ -827,7 +827,7 @@ func assertIteratorSeekMatch(t *testing.T, tree *Tree[int, int], sorted []iterat
 // 			panic(nil)
 // 		}
 
-// 		for iter1.Valid() && iter2.Vaild() {
+// 		for iter1.Valid() && iter2.Valid() {
 // 			if !bytes.Equal(iter1.Key(), iter2.Key()) {
 // 				t.Error("SeekLE")
 // 				panic(nil)

@@ -29,7 +29,7 @@ func TestCasePushRemove(t *testing.T) {
 
 		iter := l.Iterator()
 		var idx = 0
-		for ; iter.Vaild(); iter.Next() {
+		for ; iter.Valid(); iter.Next() {
 			if iter.Value() != carray[idx] {
 				log.Println(idx, carray, len(carray), l.String(), l.Len())
 				log.Panic("存在错误", iter.Value(), carray[idx])
@@ -200,7 +200,7 @@ func StringSrcList(l *list.List) string {
 type _Iterator[T any] interface {
 	Next()
 	Value() T
-	Vaild() bool
+	Valid() bool
 }
 
 func StringIerator[T comparable](iter _Iterator[T], stringSize int) string {

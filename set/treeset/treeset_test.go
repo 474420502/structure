@@ -141,7 +141,7 @@ func TestTreeSet_Iterator(t *testing.T) {
 	// if iter.Value() != nil {
 	// 	t.Error(iter.Value())
 	// }
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		panic("") // 5
 	}
 
@@ -160,7 +160,7 @@ func TestTreeSet_Iterator(t *testing.T) {
 	}
 
 	iter.SeekToLast()
-	if !iter.Vaild() {
+	if !iter.Valid() {
 		panic("")
 	}
 
@@ -176,13 +176,13 @@ func TestTreeSet_Iterator(t *testing.T) {
 	iter.SeekToFirst()
 	iter.Prev()
 
-	if iter.Vaild() {
+	if iter.Valid() {
 		panic("")
 	}
 
 	iter.SeekToLast()
 	iter.Next()
-	if iter.Vaild() {
+	if iter.Valid() {
 		panic("")
 	}
 
