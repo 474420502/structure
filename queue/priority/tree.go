@@ -68,12 +68,9 @@ func (tree *Queue[KEY, VALUE]) PutDuplicate(key KEY, value VALUE) bool {
 
 // Upsert sets the first matching value and reports whether an existing value was replaced.
 func (tree *Queue[KEY, VALUE]) Upsert(key KEY, value VALUE) bool {
-	if cur := tree.getfirst(key, tree.Center, 1, nil); cur != nil {
-		cur.Value = value
-		return true
-	}
-	tree.InsertIfAbsent(key, value)
-	return false
+	target, _, found := tree.upsert(tree.Center, 1, key)
+	target.Value = value
+	return found
 }
 
 func (tree *Queue[KEY, VALUE]) Get(key KEY) (VALUE, bool) {

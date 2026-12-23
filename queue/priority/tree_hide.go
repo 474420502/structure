@@ -74,6 +74,37 @@ func (tree *Queue[KEY, VALUE]) putIfAbsent(parent *Node[KEY, VALUE], child int, 
 	return target, isRebalance, false
 }
 
+func (tree *Queue[KEY, VALUE]) upsert(parent *Node[KEY, VALUE], child int, key KEY) (target *Node[KEY, VALUE], isRebalance int, found bool) {
+	cur := parent.Children[child]
+	if cur == nil {
+		target = newNode[KEY, VALUE]()
+		target.Key = key
+		parent.Children[child] = target
+		if parent.Children[^child+2] == nil {
+			return target, 0, false
+		}
+		return target, 2, false
+	}
+
+	cmp := tree.Compare(cur.Key, key)
+	if cmp == 0 {
+		return tree.getfirst(key, cur, 0, cur), 2, true
+	}
+	dir := 0
+	if cmp < 0 {
+		dir = 1
+	}
+	target, isRebalance, found = tree.upsert(cur, dir, key)
+	if found {
+		return target, isRebalance, true
+	}
+	cur.Size++
+	if cur.Size > 2 && isRebalance != 2 {
+		tree.rebalance(parent, child)
+	}
+	return target, isRebalance, false
+}
+
 // 获取到根节点后遍历
 func (tree *Queue[KEY, VALUE]) seekRoot(key KEY, cur *Node[KEY, VALUE]) *Node[KEY, VALUE] {
 	if cur == nil {
