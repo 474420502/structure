@@ -28,6 +28,7 @@ import "github.com/474420502/structure/map/orderedmap"
 - `Values() []V`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq2[K, V]`
 - `Iterator() *Iterator[K, V]`
 
 ## Usage

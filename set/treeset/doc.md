@@ -32,6 +32,7 @@ import "github.com/474420502/structure/set/treeset"
 - `Empty() bool`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 - `Height() int8`
 - `Traverse(func(KEY, VALUE) bool)`
 - `Values() []VALUE`

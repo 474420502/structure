@@ -29,6 +29,7 @@ import arraylist "github.com/474420502/structure/list/array_list"
 - `Remove(idx uint) T`
 - `Contains(values ...T) int`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Traverse(func(idx uint, value T) bool)`
 - `Values() []T`
 - `Iterator() *Iterator[T]`

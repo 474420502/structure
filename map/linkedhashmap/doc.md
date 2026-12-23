@@ -32,6 +32,7 @@ import linkedhashmap "github.com/474420502/structure/map/linkedhashmap"
 - `Clear()`
 - `Empty() bool`
 - `Len() int`
+- `All() iter.Seq2[K, V]`
 - `String() string`
 
 ## Notes

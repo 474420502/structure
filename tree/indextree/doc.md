@@ -37,6 +37,7 @@ import "github.com/474420502/structure/tree/indextree"
 - `Values() []VALUE`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 - `String() string`
 - `Iterator() *Iterator[KEY, VALUE]`
 - `ResetBenchmarkStats()`

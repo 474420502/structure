@@ -1,10 +1,11 @@
 # IndexTree Rotation Optimization Analysis
 
 Date: 2026-03-27
+Benchmark refresh: 2026-12-24 (Go 1.27.1)
 
 ## Background
 
-This document presents the benchmark comparison between **IndexTree** and other BST implementations (AVL with differenceHeight=1, itree) to evaluate whether IndexTree's size-based balancing strategy can achieve comparable or better tree shapes than classic AVL with fewer rotations.
+This document presents the benchmark comparison between **IndexTree** and AVL (differenceHeight=1) to evaluate whether IndexTree's size-based balancing strategy can achieve comparable or better tree shapes than classic AVL with fewer rotations. The earlier comparison against `tree/itree` was removed when that package was removed; the original investigation remains in git history.
 
 ## Benchmark Methodology
 
@@ -19,6 +20,8 @@ This document presents the benchmark comparison between **IndexTree** and other 
 - `Get*`: fixed trees of 10k, 20k, 50k keys
 - `PutRandom` / `Mixed`: 10k, 20k, 50k `prepSize` values before the timed loop
 - `PutSequential`: the benchmark labels reuse 10k, 20k, 50k as key offsets, not as different final tree sizes
+
+**Sampling:** the 50k rows below are medians of `-count=3` collected on the same AMD Ryzen 7 7700 / 16-thread environment (Go 1.27.1).
 
 **Metrics:**
 - `ns/op` - Operations per nanosecond (throughput)
@@ -36,37 +39,31 @@ This document presents the benchmark comparison between **IndexTree** and other 
 
 | Implementation | ns/op | rot/op | double/op | height | avg-depth |
 |----------------|-------|--------|-----------|--------|-----------|
-| **indextree** | **682** | 0.47 | 0.23 | 26 | 20.35 |
-| itree | 741 | 0.43 | 0.22 | 26 | 20.42 |
-| avl (diff=1) | 790 | 3.07 | 1.00 | 26 | 20.85 |
+| **indextree** | **880** | 0.47 | 0.23 | 25 | 20.00 |
+| avl (diff=1) | 974 | 3.07 | 1.00 | 25 | 20.13 |
 
 ### PutSequential (Worst Case for Balancing)
 
 | Implementation | ns/op | rot/op | double/op | height | avg-depth |
 |----------------|-------|--------|-----------|--------|-----------|
-| **indextree** | **125** | 1.00 | 0 | 24 | 22.60 |
-| itree | 215 | 1.00 | 0 | 23 | 21.81 |
-| avl (diff=1) | 157 | 3.49 | 1.94 | 24 | 22.50 |
+| **indextree** | **120** | 1.00 | 0 | 24 | 22.73 |
+| avl (diff=1) | 165 | 3.49 | 1.94 | 24 | 22.41 |
 
 ### Remove Operations
 
 | Implementation | ns/op | rot/op | double/op | height | avg-depth |
 |----------------|-------|--------|-----------|--------|-----------|
-| **indextree** | **103** | 0.44 | 0.21 | 18 | 12.42 |
-| itree | 183 | 0.68 | 0.33 | 18 | 13.87 |
-| avl (diff=1) | 161 | 5.08 | 1.57 | 18 | 14.24 |
+| **indextree** | **116** | 0.44 | 0.21 | 18 | 13.53 |
+| avl (diff=1) | 173 | 5.08 | 1.57 | 18 | 14.21 |
 
 ### Get Operations
 
 | Implementation | GetRandom ns/op | GetSequential ns/op | GetMixed ns/op |
 |----------------|-----------------|---------------------|----------------|
-| **indextree** | **89.3** | **37.0** | **97.6** |
-| itree | 102.4 | 46.3 | 114.1 |
-| avl (diff=1) | 109.1 | 46.8 | 118.1 |
+| indextree | 96.6 | 38.0 | 111.2 |
+| **avl (diff=1)** | **94.8** | **37.7** | **108.9** |
 
 ---
-
-## Critical Findings
 
 ## Exact Trigger Condition
 
@@ -128,11 +125,11 @@ Representative measured numbers already present in this repository:
 	- `rot/op = 1.000`
 	- `double/op = 0`
 - root benchmark `BenchmarkRotationComparePutRandom50k/indextree`
-	- `rot/op = 0.4736`
-	- `double/op = 0.2262`
+	- `rot/op = 0.4738`
+	- `double/op = 0.2264`
 - root benchmark `BenchmarkRotationCompareRemoveRandom50k/indextree`
-	- `rot/op = 0.4443`
-	- `double/op = 0.2128`
+	- `rot/op = 0.4449`
+	- `double/op = 0.2131`
 
 Those numbers separate the two phenomena clearly:
 
@@ -278,23 +275,24 @@ This compact formula is the most useful mental model for reasoning about the tol
 Despite AVL (differenceHeight=1) performing significantly more rotations:
 - **PutRandom**: AVL 6.5x more rotations than indextree
 - **PutSequential**: AVL 3.5x more rotations
-- **RemoveRandom**: AVL 11.5x more rotations
+- **RemoveRandom**: AVL 11.4x more rotations
 
-**Tree heights are identical across all implementations.**
+**IndexTree and AVL reach the same heights on these 50k workloads.**
 
-### 2. IndexTree Achieves Better Throughput
+### 2. IndexTree Leads on Writes; Reads Are at Parity
 
-- **PutRandom**: indextree is **16% faster** than avl
-- **PutSequential**: indextree is **26% faster** than avl  
-- **RemoveRandom**: indextree is **56% faster** than avl
-- **GetRandom**: indextree is **22% faster** than avl
+- **PutRandom**: indextree is **10% faster** than avl
+- **PutSequential**: indextree is **27% faster** than avl
+- **RemoveRandom**: indextree is **33% faster** than avl
+- **Mixed**: indextree is **17% faster** than avl
+- **GetRandom / GetSequential / GetMixed**: AVL leads by at most about **2%** in this refresh; the read paths are effectively at parity
 
 ### 3. Tree Shape Depends on Key Pattern, Not Balancing Algorithm
 
-Sequential insertion produces height ~24 regardless of balancing strategy.
-Random insertion produces height ~26 regardless of balancing strategy.
+Sequential insertion produces height 24 for both implementations.
+Random insertion produces height 25 for both implementations.
 
-The balancing algorithm affects **rotation frequency**, not the **final tree shape**.
+The balancing algorithm affects **rotation frequency**, not the **final tree shape** in these 50k workloads.
 
 ---
 
@@ -303,8 +301,8 @@ The balancing algorithm affects **rotation frequency**, not the **final tree sha
 **IndexTree's size-based balancing is more efficient than classic AVL balancing.**
 
 Key advantages:
-1. **6-11x fewer rotations** while maintaining identical tree shape
-2. **16-56% better throughput** across all operations
+1. **3.5-11.4x fewer rotations** while maintaining identical tree shape
+2. **10-33% faster write throughput**, with read throughput at parity
 3. **Better cache locality** due to fewer structural modifications
 
 The classic AVL insight that "more rotations = better balance" does not hold when comparing against IndexTree's size-based approach. The additional rotations in AVL provide no benefit in tree shape while adding significant overhead.

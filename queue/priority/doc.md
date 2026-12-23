@@ -34,6 +34,7 @@ import "github.com/474420502/structure/queue/priority"
 - `Values() []VALUE`
 - `Iterator() *Iterator[KEY, VALUE]`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 
 The iterator supports:
 

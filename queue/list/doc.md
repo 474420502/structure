@@ -17,6 +17,7 @@ import "github.com/474420502/structure/queue/list"
 
 - `New[T any]() *ListQueue[T]`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Front() (T, bool)`
 - `Back() (T, bool)`
 - `FrontElement() *Element[T]`

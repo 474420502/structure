@@ -24,6 +24,7 @@ import "github.com/474420502/structure/tree/treelist"
 - `Get(key KEY) (VALUE, bool)`
 - `Delete(key KEY) (VALUE, bool)`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 - `Index(i int64) *Slice[KEY, VALUE]`
 - `IndexOf(key KEY) int64`
 - `Head() *Slice[KEY, VALUE]`

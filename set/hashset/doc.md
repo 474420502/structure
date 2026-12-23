@@ -23,6 +23,7 @@ import "github.com/474420502/structure/set/hashset"
 - `Empty() bool`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `String() string`
 
 ## Notes

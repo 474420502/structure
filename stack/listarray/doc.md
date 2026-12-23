@@ -24,6 +24,7 @@ import listarraystack "github.com/474420502/structure/stack/listarray"
 - `Clear()`
 - `Empty() bool`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Values() []T`
 - `String() string`
 

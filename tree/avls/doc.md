@@ -28,6 +28,7 @@ import "github.com/474420502/structure/tree/avls"
 - `Values() []VALUE`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 - `Height() int8`
 - `Iterator() *Iterator[KEY, VALUE]`
 

@@ -25,6 +25,7 @@ import "github.com/474420502/structure/tree/rbtree"
 - `Delete(key KEY) (VALUE, bool)`
 - `Clear()`
 - `Len() int`
+- `All() iter.Seq2[KEY, VALUE]`
 - `Height() int`
 - `Traverse(func(KEY, VALUE) bool)`
 - `Values() []VALUE`

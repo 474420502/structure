@@ -25,6 +25,7 @@ import "github.com/474420502/structure/queue/array"
 - `Back() (T, bool)`
 - `Index(idx int64) T`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Traverse(func(idx int64, value T) bool)`
 - `Values() []T`
 

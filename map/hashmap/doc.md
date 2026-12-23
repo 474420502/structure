@@ -27,6 +27,7 @@ import "github.com/474420502/structure/map/hashmap"
 - `Clear()`
 - `Empty() bool`
 - `Len() int`
+- `All() iter.Seq2[K, V]`
 - `String() string`
 
 ## Notes

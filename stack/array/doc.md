@@ -22,6 +22,7 @@ import arraystack "github.com/474420502/structure/stack/array"
 - `Clear()`
 - `Empty() bool`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Values() []T`
 - `String() string`
 

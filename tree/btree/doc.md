@@ -28,6 +28,7 @@ import "github.com/474420502/structure/tree/btree"
 - `Min() (K, V, bool)`
 - `Max() (K, V, bool)`
 - `Len() int`, `Empty() bool`, `Clear()`, `Height() int`
+- `All() iter.Seq2[K, V]`
 
 ## Notes
 

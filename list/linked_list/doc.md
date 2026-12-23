@@ -27,6 +27,7 @@ import linkedlist "github.com/474420502/structure/list/linked_list"
 - `Index(idx int) (T, bool)`
 - `Contains(values ...T) int`
 - `Len() int`
+- `All() iter.Seq[T]`
 - `Traverse(func(value T) bool)`
 - `Values() []T`
 - `Iterator() *Iterator[T]`
