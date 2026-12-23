@@ -221,29 +221,6 @@ func (t *Tree[K, V]) lowerBound(n *node[K, V], key K) int {
 	return lo
 }
 
-// find returns the node and index holding key.
-func (t *Tree[K, V]) find(key K) (*node[K, V], int, bool) {
-	n := t.root
-	for {
-		lo, hi := 0, len(n.items)
-		for lo < hi {
-			mid := int(uint(lo+hi) >> 1)
-			if t.compare(n.items[mid].Key, key) < 0 {
-				lo = mid + 1
-			} else {
-				hi = mid
-			}
-		}
-		if lo < len(n.items) && t.compare(n.items[lo].Key, key) == 0 {
-			return n, lo, true
-		}
-		if len(n.children) == 0 {
-			return nil, 0, false
-		}
-		n = n.children[lo]
-	}
-}
-
 func (t *Tree[K, V]) insert(key K, value V, overwrite bool) bool {
 	r := t.root
 	var inserted bool

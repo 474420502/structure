@@ -47,7 +47,7 @@ The iterator supports:
 - `Delete` and `Len` provide the preferred cross-package removal and size entry points for new code.
 - The comparator follows the standard repository contract: negative means less-than, positive means greater-than, and zero means equal.
 - The iterator `Seek*` methods already return the exact-match status directly. This package does not need separate `Seek*Exact` aliases.
-- `NewEx` allows a larger height difference than a strict AVL tree, which can shift the balance between update cost and lookup shape.
+- `New` uses the classic AVL tolerance: rotations start when the child heights differ by more than one. `NewEx` overrides that threshold; values below `2` make the tree stricter and larger values relax it.
 - Example usage is available at [../../example/avl/main.go](../../example/avl/main.go).
 
 ## Validation

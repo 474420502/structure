@@ -38,7 +38,7 @@ func New[KEY, VALUE any](Compare compare.Compare[KEY]) *Tree[KEY, VALUE] {
 		Center:           &Node[KEY, VALUE]{Height: 0},
 		Compare:          Compare,
 		size:             0,
-		differenceHeight: 1,
+		differenceHeight: 2,
 	}
 
 	tree.Center.Children[0] = tree.Center
